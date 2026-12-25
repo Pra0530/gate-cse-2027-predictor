@@ -7,6 +7,7 @@ import {
   Clock,
   ExternalLink,
   Flag,
+  Lightbulb,
   Play,
   RotateCcw,
   Shuffle,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { PREDICTED_QUESTIONS, QuestionType, SUBJECTS, SubjectId } from "../data/gateData";
 import { cleanQuestionText } from "../utils/formatQuestion";
+import { getConceptHint } from "../utils/conceptHints";
 
 export interface TestQuestion {
   id: string;
@@ -137,6 +139,9 @@ export default function LiveMockTest() {
   const [responses, setResponses] = useState<Record<string, string | string[]>>({});
   const [visited, setVisited] = useState<Record<string, boolean>>({});
   const [marked, setMarked] = useState<Record<string, boolean>>({});
+  const [hintOpen, setHintOpen] = useState<Record<string, boolean>>({});
+  const [resultOpen, setResultOpen] = useState<Record<string, boolean>>({});
+  const [solutionOpen, setSolutionOpen] = useState<Record<string, boolean>>({});
   const [timeLeft, setTimeLeft] = useState<number>(DEFAULT_DURATION_SEC);
 
   useEffect(() => {
@@ -459,6 +464,9 @@ export default function LiveMockTest() {
           {questions.map((q, idx) => {
             const st = evaluateAnswer(q, responses[q.id]);
             const ua = responses[q.id];
+            const isRes = resultOpen[q.id] ?? true;
+            const isHint = !!hintOpen[q.id];
+            const isSol = !!solutionOpen[q.id];
             return (
               <div key={q.id} className="cute-card rounded-3xl p-5 text-xs">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -480,32 +488,89 @@ export default function LiveMockTest() {
                     </span>
                   )}
                 </div>
-                <p className="mb-2 whitespace-pre-line text-sm font-semibold text-slate-800">
+                <p className="mb-3 whitespace-pre-line text-sm font-semibold text-slate-800">
                   {cleanQuestionText(q.question)}
                 </p>
-                <div className="mb-2 flex flex-wrap gap-4 text-[11px]">
-                  <span className="text-slate-600">
-                    Your Answer:{" "}
-                    <strong className="text-slate-900">
-                      {ua === undefined || (Array.isArray(ua) && ua.length === 0)
-                        ? "—"
-                        : Array.isArray(ua)
-                        ? ua.join(", ")
-                        : ua}
-                    </strong>
-                  </span>
-                  <span className="text-emerald-700">
-                    Correct:{" "}
-                    <strong>
-                      {Array.isArray(q.correctAnswer)
-                        ? q.correctAnswer.join(", ")
-                        : q.correctAnswer}
-                    </strong>
-                  </span>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setResultOpen((p) => ({ ...p, [q.id]: !isRes }))
+                    }
+                    className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1 text-[11px] font-extrabold transition ${
+                      isRes
+                        ? "border-emerald-400 bg-emerald-100 text-emerald-800"
+                        : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                    }`}
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {isRes ? "Hide Result" : "View Result"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHintOpen((p) => ({ ...p, [q.id]: !isHint }))
+                    }
+                    className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1 text-[11px] font-extrabold transition ${
+                      isHint
+                        ? "border-amber-400 bg-amber-100 text-amber-900"
+                        : "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                    }`}
+                  >
+                    <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+                    {isHint ? "Hide Concept Hint" : "Concept Hint"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSolutionOpen((p) => ({ ...p, [q.id]: !isSol }))
+                    }
+                    className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1 text-[11px] font-extrabold transition ${
+                      isSol
+                        ? "border-sky-400 bg-sky-100 text-sky-800"
+                        : "border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100"
+                    }`}
+                  >
+                    {isSol ? "Hide Solution" : "View Solution"}
+                  </button>
                 </div>
-                <p className="whitespace-pre-line rounded-2xl border border-sky-100 bg-sky-50/70 p-3 font-medium text-slate-700">
-                  {cleanQuestionText(q.explanation)}
-                </p>
+
+                {isRes && (
+                  <div className="mt-3 flex flex-wrap gap-4 rounded-2xl border border-slate-200 bg-white/85 px-3.5 py-2 text-[11px] font-bold">
+                    <span className="text-slate-600">
+                      Your Answer:{" "}
+                      <strong className="text-slate-900">
+                        {ua === undefined || (Array.isArray(ua) && ua.length === 0)
+                          ? "—"
+                          : Array.isArray(ua)
+                          ? ua.join(", ")
+                          : ua}
+                      </strong>
+                    </span>
+                    <span className="text-emerald-700">
+                      Correct Answer:{" "}
+                      <strong>
+                        {Array.isArray(q.correctAnswer)
+                          ? q.correctAnswer.join(", ")
+                          : q.correctAnswer}
+                      </strong>
+                    </span>
+                  </div>
+                )}
+
+                {isHint && (
+                  <div className="mt-2.5 rounded-2xl border-2 border-amber-200 bg-amber-50/90 p-3 font-semibold text-amber-950">
+                    <span className="font-extrabold text-amber-800">Concept Hint: </span>
+                    {getConceptHint(q.topicName, q.subjectId)}
+                  </div>
+                )}
+
+                {isSol && (
+                  <p className="mt-2.5 whitespace-pre-line rounded-2xl border border-sky-100 bg-sky-50/70 p-3 font-medium text-slate-700">
+                    {cleanQuestionText(q.explanation)}
+                  </p>
+                )}
               </div>
             );
           })}
@@ -617,6 +682,16 @@ export default function LiveMockTest() {
               <button
                 type="button"
                 onClick={() =>
+                  setHintOpen((p) => ({ ...p, [currentQ.id]: !p[currentQ.id] }))
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-800 hover:bg-amber-100"
+              >
+                <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+                {hintOpen[currentQ.id] ? "Hide Hint" : "Concept Hint"}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
                   setMarked((p) => ({ ...p, [currentQ.id]: !p[currentQ.id] }))
                 }
                 className="inline-flex items-center gap-1.5 rounded-xl border-2 border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700 hover:bg-violet-100"
@@ -660,6 +735,18 @@ export default function LiveMockTest() {
               </button>
             </div>
           </div>
+
+          {hintOpen[currentQ.id] && (
+            <div className="mt-4 rounded-2xl border-2 border-amber-200 bg-amber-50/90 p-3.5 text-xs leading-relaxed text-amber-950">
+              <div className="mb-1 flex items-center gap-1.5 font-extrabold text-amber-800">
+                <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+                Concept Hint ({currentQ.topicName})
+              </div>
+              <p className="font-semibold">
+                {getConceptHint(currentQ.topicName, currentQ.subjectId)}
+              </p>
+            </div>
+          )}
         </div>
       </div>
 

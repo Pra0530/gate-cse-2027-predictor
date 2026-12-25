@@ -17,6 +17,7 @@ import {
   GitBranch,
   Heart,
   Layers,
+  Lightbulb,
   Repeat,
   Search,
   Sparkles,
@@ -41,6 +42,7 @@ import {
 } from "../data/scheduleData";
 import LiveMockTest from "./LiveMockTest";
 import { cleanQuestionText } from "../utils/formatQuestion";
+import { getConceptHint } from "../utils/conceptHints";
 import {
   DoraemonReaction,
   DoraemonReactionToast,
@@ -122,7 +124,14 @@ function QuestionCard({
   const [selectedMsq, setSelectedMsq] = useState<string[]>([]);
   const [natInput, setNatInput] = useState<string>("");
   const [checked, setChecked] = useState<boolean>(false);
+  const [showResult, setShowResult] = useState<boolean>(false);
+  const [showHint, setShowHint] = useState<boolean>(false);
   const [showExplanation, setShowExplanation] = useState<boolean>(false);
+
+  const conceptHint = useMemo(
+    () => getConceptHint(q.topicName, q.subjectId),
+    [q.topicName, q.subjectId]
+  );
 
   const optionLetters = ["A", "B", "C", "D"];
 
@@ -164,6 +173,8 @@ function QuestionCard({
     setSelectedMsq([]);
     setNatInput("");
     setChecked(false);
+    setShowResult(false);
+    setShowHint(false);
     setShowExplanation(false);
   };
 
@@ -276,14 +287,15 @@ function QuestionCard({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-3">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200/80 pt-3">
+        <div className="flex flex-wrap items-center gap-2">
           {!checked ? (
             <button
               type="button"
               onClick={() => {
                 setChecked(true);
-                setShowExplanation(true);
+                setShowResult(true);
+                setShowHint(true);
                 let ok = false;
                 if (q.type === "MCQ") {
                   ok = selectedMcq === String(q.correctAnswer).toUpperCase();
@@ -312,17 +324,45 @@ function QuestionCard({
               }}
               className="rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-1.5 text-xs font-extrabold text-white shadow-sm shadow-sky-200 transition hover:brightness-105"
             >
-              Check Answer
+              Submit Answer
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={reset}
-              className="rounded-2xl border-2 border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-            >
-              Try Again
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setShowResult((r) => !r)}
+                className={`inline-flex items-center gap-1 rounded-2xl border-2 px-3.5 py-1.5 text-xs font-extrabold transition ${
+                  showResult
+                    ? "border-emerald-400 bg-emerald-100 text-emerald-800"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                }`}
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {showResult ? "Hide Result" : "View Result"}
+              </button>
+              <button
+                type="button"
+                onClick={reset}
+                className="rounded-2xl border-2 border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              >
+                Try Again
+              </button>
+            </>
           )}
+
+          <button
+            type="button"
+            onClick={() => setShowHint((h) => !h)}
+            className={`inline-flex items-center gap-1 rounded-2xl border-2 px-3 py-1.5 text-xs font-extrabold transition ${
+              showHint
+                ? "border-amber-400 bg-amber-100 text-amber-900"
+                : "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+            }`}
+          >
+            <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+            {showHint ? "Hide Concept Hint" : "Concept Hint"}
+          </button>
+
           <button
             type="button"
             onClick={() => setShowExplanation((s) => !s)}
@@ -357,6 +397,60 @@ function QuestionCard({
           </div>
         )}
       </div>
+
+      {/* View Result Summary Panel (shown after submit) */}
+      {checked && showResult && (
+        <div
+          className={`mt-3 rounded-2xl border-2 p-3.5 text-xs ${
+            isCorrect
+              ? "border-emerald-200 bg-emerald-50/90 text-emerald-900"
+              : "border-rose-200 bg-rose-50/90 text-rose-900"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-display text-sm font-bold">
+              {isCorrect
+                ? `Result: Correct (+${q.marks} ${q.marks === 1 ? "Mark" : "Marks"})`
+                : `Result: Incorrect (${
+                    q.type === "MCQ" ? `−${(q.marks / 3).toFixed(2)}` : "0"
+                  } Marks)`}
+            </span>
+            <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-bold text-slate-700">
+              Topic: {q.topicName}
+            </span>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-4 text-[11px] font-bold">
+            <span>
+              Your Answer:{" "}
+              {q.type === "MCQ"
+                ? selectedMcq || "Not selected"
+                : q.type === "MSQ"
+                ? selectedMsq.length
+                  ? selectedMsq.join(", ")
+                  : "Not selected"
+                : natInput.trim() || "Empty"}
+            </span>
+            <span className="text-emerald-800">
+              Correct Answer:{" "}
+              {Array.isArray(q.correctAnswer)
+                ? q.correctAnswer.join(", ")
+                : q.correctAnswer}
+            </span>
+            <span>Confidence Match: {q.confidence}%</span>
+          </div>
+        </div>
+      )}
+
+      {/* Concept Hint Card */}
+      {showHint && (
+        <div className="mt-3 rounded-2xl border-2 border-amber-200 bg-amber-50/90 p-3.5 text-xs leading-relaxed text-amber-950">
+          <div className="mb-1 flex items-center gap-1.5 font-extrabold text-amber-800">
+            <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+            Concept Hint ({q.topicName})
+          </div>
+          <p className="font-semibold">{conceptHint}</p>
+        </div>
+      )}
 
       {showExplanation && (
         <div className="mt-4 rounded-2xl border-2 border-sky-100 bg-sky-50/70 p-4 text-xs font-medium leading-relaxed text-slate-700">
