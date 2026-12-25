@@ -15,100 +15,20 @@ interface NobitaDoraemonTrackProps {
   syncStatus: "checking" | "synced" | "saving" | "local" | "error";
 }
 
-function NobitaSvg({ celebrate }: { celebrate: boolean }) {
+function NobitaRunner({ celebrate }: { celebrate: boolean }) {
   return (
-    <svg
-      viewBox="0 0 64 72"
-      className={`h-14 w-12 drop-shadow-md sm:h-16 sm:w-14 ${
-        celebrate ? "animate-bounce" : "animate-nobita-bob"
-      }`}
-      aria-label="Nobita running"
-      role="img"
-    >
-      {/* Shadow */}
-      <ellipse cx="32" cy="68" rx="14" ry="3.5" fill="rgba(15,23,42,0.14)" />
-
-      {/* Back Leg */}
-      <g className={celebrate ? "" : "animate-nobita-leg-b"}>
-        <rect x="26" y="47" width="6" height="14" rx="3" fill="#fde0b8" />
-        <ellipse cx="29" cy="62" rx="6" ry="3.8" fill="#ef4444" />
-        <rect x="24" y="61" width="10" height="2" rx="1" fill="#ffffff" />
-      </g>
-
-      {/* Front Leg */}
-      <g className={celebrate ? "" : "animate-nobita-leg-a"}>
-        <rect x="33" y="47" width="6" height="14" rx="3" fill="#fcd39f" />
-        <ellipse cx="37" cy="62" rx="6" ry="3.8" fill="#dc2626" />
-        <rect x="32" y="61" width="10" height="2" rx="1" fill="#ffffff" />
-      </g>
-
-      {/* Back Arm */}
-      <path
-        d="M22 36 Q13 38 11 31"
-        stroke="#fcd39f"
-        strokeWidth="5.5"
-        strokeLinecap="round"
-        fill="none"
+    <div className="relative flex flex-col items-center">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/nobita-running.png"
+        alt="Nobita running toward Doraemon"
+        className={`h-16 w-auto select-none object-contain drop-shadow-md sm:h-20 ${
+          celebrate ? "animate-bounce" : "animate-nobita-bob"
+        }`}
+        draggable={false}
       />
-
-      {/* Navy Shorts */}
-      <rect x="22" y="43" width="20" height="9" rx="3" fill="#1e3a8a" />
-
-      {/* Yellow Polo Shirt */}
-      <path
-        d="M20 31 Q32 28 44 31 L42 45 L22 45 Z"
-        fill="#facc15"
-        stroke="#ca8a04"
-        strokeWidth="1.2"
-      />
-      {/* White Collar */}
-      <path
-        d="M25 30 L32 35 L39 30 L36 28 L32 31 L28 28 Z"
-        fill="#ffffff"
-        stroke="#cbd5e1"
-        strokeWidth="0.8"
-      />
-
-      {/* Front Arm */}
-      <path
-        d={celebrate ? "M42 34 Q50 24 52 17" : "M42 35 Q51 39 54 32"}
-        stroke="#fde0b8"
-        strokeWidth="5.5"
-        strokeLinecap="round"
-        fill="none"
-      />
-
-      {/* Head */}
-      <circle
-        cx="32"
-        cy="19"
-        r="12.5"
-        fill="#fde0b8"
-        stroke="#d97706"
-        strokeWidth="1"
-      />
-      {/* Hair */}
-      <path
-        d="M20 18 Q20 6 33 6 Q44 6 44 17 Q41 12 35 12 Q30 11 26 13 Q22 14 20 18 Z"
-        fill="#1e293b"
-      />
-      {/* Glasses */}
-      <circle cx="27.5" cy="19.5" r="4.8" fill="#ffffff" stroke="#1e293b" strokeWidth="1.6" />
-      <circle cx="37.5" cy="19.5" r="4.8" fill="#ffffff" stroke="#1e293b" strokeWidth="1.6" />
-      <line x1="32.3" y1="19.5" x2="32.7" y2="19.5" stroke="#1e293b" strokeWidth="1.6" />
-      <circle cx="28.6" cy="19.5" r="1.5" fill="#0f172a" />
-      <circle cx="38.6" cy="19.5" r="1.5" fill="#0f172a" />
-      {/* Rosy Cheeks & Happy Smile */}
-      <circle cx="23.5" cy="24" r="1.8" fill="#fda4af" opacity="0.65" />
-      <circle cx="41.5" cy="24" r="1.8" fill="#fda4af" opacity="0.65" />
-      <path
-        d="M28.5 25.5 Q32.5 29.5 36.5 25.5"
-        stroke="#9a3412"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        fill="none"
-      />
-    </svg>
+      <div className="h-1.5 w-10 -mt-1 rounded-full bg-slate-900/15 blur-[1px]" />
+    </div>
   );
 }
 
@@ -329,7 +249,7 @@ export default function NobitaDoraemonTrack({
         </div>
 
         {/* Running Stage (Left corner -> Right corner) */}
-        <div className="relative h-20 w-full">
+        <div className="relative h-24 w-full">
           {/* Rainbow Meadow Track Line */}
           <div className="absolute bottom-3 left-2 right-14 h-3 overflow-hidden rounded-full border border-white/80 bg-emerald-100/90 shadow-inner">
             <div
@@ -371,7 +291,7 @@ export default function NobitaDoraemonTrack({
               left: `clamp(26px, calc(${progressPct}% * 0.80 + 26px), calc(100% - 76px))`,
             }}
           >
-            <NobitaSvg celebrate={reachedDoraemon} />
+            <NobitaRunner celebrate={reachedDoraemon} />
           </div>
 
           {/* Doraemon waiting at the right end corner */}
