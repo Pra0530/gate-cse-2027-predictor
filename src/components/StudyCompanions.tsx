@@ -1,7 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Droplets, Heart, Play, Pause, Sparkles, X } from "lucide-react";
+import { Droplets, Eye, Heart, Play, Pause, Sparkles, X } from "lucide-react";
+
+export const DORAEMON_STICKERS = {
+  congrats: "https://media.giphy.com/media/gH4df8vh39bpUOOrwl/giphy.gif",
+  party: "https://media.giphy.com/media/qiyS8dzF7dDDOpvUTN/giphy.gif",
+  sparkle: "https://media.giphy.com/media/MZJKGjuo8FJWvWKv2X/giphy.gif",
+  balloon: "https://media.giphy.com/media/JeD5li4yaaL3mlctle/giphy.gif",
+  dance: "https://media.tenor.com/yyeKg2DU1GcAAAAM/doraemon-dancing.gif",
+  clap: "https://media.tenor.com/IzFtO3HoFb8AAAAC/doraemon-clap.gif",
+} as const;
 
 export const DORAEMON_CORRECT_GIFS = [
   "https://media.giphy.com/media/gH4df8vh39bpUOOrwl/giphy.gif",
@@ -384,6 +393,157 @@ export function WaterReminderModal({
             Snooze for a moment
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+export function ScreenBreak90sModal({
+  open,
+  onComplete,
+  onClose,
+}: {
+  open: boolean;
+  onComplete: () => void;
+  onClose: () => void;
+}) {
+  const [secondsLeft, setSecondsLeft] = useState(90);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setSecondsLeft(90);
+    setPaused(false);
+    // Soft gentle double-chime for eye rest
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext;
+      if (AudioCtx) {
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(440, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(554.37, ctx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.07, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.55);
+      }
+    } catch {
+      // ignore autoplay blocks
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || paused) return;
+    const id = setInterval(() => {
+      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [open, paused]);
+
+  if (!open) return null;
+
+  const mins = Math.floor(secondsLeft / 60);
+  const secs = secondsLeft % 60;
+  const pct = ((90 - secondsLeft) / 90) * 100;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-violet-950/35 p-4 backdrop-blur-md">
+      <div className="animate-bounce-pop relative w-full max-w-xl overflow-hidden rounded-[2rem] border-4 border-white bg-gradient-to-br from-[#ede9fe] via-[#fffdf7] to-[#dcfce7] p-6 text-center shadow-2xl">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close 90s screen break"
+          className="absolute right-4 top-4 rounded-full bg-white/85 p-2 text-slate-600 shadow hover:bg-white"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-100 px-3 py-1 text-[11px] font-extrabold text-violet-700">
+          <Eye className="h-3.5 w-3.5" />
+          25 Minutes Complete · 90-Sec Eye Rest
+        </div>
+
+        <h2 className="font-display text-2xl font-bold text-slate-800 sm:text-3xl">
+          Mini Break with Doraemon &amp; Shinchan!
+        </h2>
+        <p className="mx-auto mt-1 max-w-md text-xs font-semibold text-slate-600">
+          Look away from the screen at something 20 feet away, blink softly, and
+          smile for 90 seconds, Neha!
+        </p>
+
+        {/* Side-by-side Doraemon + Shinchan animated GIFs */}
+        <div className="my-5 grid grid-cols-2 gap-3">
+          <div className="animate-float-slow flex flex-col items-center gap-2 rounded-2xl border-2 border-sky-200 bg-white/90 p-3 shadow-sm">
+            <div className="h-28 w-28 overflow-hidden rounded-2xl border-2 border-sky-100 bg-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={DORAEMON_STICKERS.dance}
+                alt="Doraemon dancing break"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-extrabold text-sky-700">
+              Doraemon Dance
+            </span>
+          </div>
+
+          <div
+            className="animate-float-slow flex flex-col items-center gap-2 rounded-2xl border-2 border-amber-200 bg-white/90 p-3 shadow-sm"
+            style={{ animationDelay: "0.7s" }}
+          >
+            <div className="h-28 w-28 overflow-hidden rounded-2xl border-2 border-amber-100 bg-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={SHINCHAN_RELAX_GIFS[1].url}
+                alt="Shinchan dancing on grass"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800">
+              Shinchan Stretch
+            </span>
+          </div>
+        </div>
+
+        {/* 90-Second Progress & Controls */}
+        <div className="rounded-2xl border-2 border-emerald-200 bg-white/90 p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <div className="font-mono text-3xl font-extrabold text-slate-800">
+              {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
+            </div>
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              className="inline-flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-100 px-3 py-2 text-xs font-bold text-violet-700 hover:bg-violet-200"
+            >
+              {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+              {paused ? "Resume" : "Pause"}
+            </button>
+          </div>
+          <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-sky-400 via-violet-400 to-emerald-400 transition-all"
+              style={{ width: `${Math.min(100, pct)}%` }}
+            />
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onComplete}
+          className="mt-5 w-full rounded-2xl bg-gradient-to-r from-violet-400 via-sky-400 to-emerald-400 py-3 text-sm font-extrabold text-white shadow-md transition hover:brightness-105"
+        >
+          {secondsLeft === 0
+            ? "Eyes Rested! Start Next 25m Sprint ✨"
+            : "I'm Ready! Reset 25m Timer"}
+        </button>
       </div>
     </div>
   );

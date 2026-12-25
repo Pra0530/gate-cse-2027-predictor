@@ -15,6 +15,7 @@ import {
   Cpu,
   Droplets,
   ExternalLink,
+  Eye,
   Flame,
   GitBranch,
   Heart,
@@ -50,8 +51,10 @@ import { cleanQuestionText } from "../utils/formatQuestion";
 import { getConceptHint } from "../utils/conceptHints";
 import { formatNatAnswer, isNatAnswerCorrect } from "../utils/gradeAnswer";
 import {
+  DORAEMON_STICKERS,
   DoraemonReaction,
   DoraemonReactionToast,
+  ScreenBreak90sModal,
   ShinchanBreakModal,
   WaterReminderModal,
   createDoraemonReaction,
@@ -401,33 +404,45 @@ function QuestionCard({
               : "border-rose-200 bg-rose-50/90 text-rose-900"
           }`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-display text-sm font-bold">
-              {isCorrect
-                ? `Result: Correct (+${q.marks} ${q.marks === 1 ? "Mark" : "Marks"})`
-                : `Result: Incorrect (${
-                    q.type === "MCQ" ? `−${(q.marks / 3).toFixed(2)}` : "0"
-                  } Marks)`}
-            </span>
-            <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-bold text-slate-700">
-              Topic: {q.topicName}
-            </span>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-4 text-[11px] font-bold">
-            <span>
-              Your Answer:{" "}
-              {q.type === "MCQ"
-                ? selectedMcq || "Not selected"
-                : q.type === "MSQ"
-                ? selectedMsq.length
-                  ? selectedMsq.join(", ")
-                  : "Not selected"
-                : natInput.trim() || "Empty"}
-            </span>
-            <span className="text-emerald-800">
-              Correct Answer: {formattedCorrectAnswer}
-            </span>
-            <span>Confidence Match: {q.confidence}%</span>
+          <div className="flex items-start gap-3">
+            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-white bg-white shadow-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={isCorrect ? DORAEMON_STICKERS.party : DORAEMON_STICKERS.clap}
+                alt="Doraemon mini sticker"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-display text-sm font-bold">
+                  {isCorrect
+                    ? `Result: Correct (+${q.marks} ${q.marks === 1 ? "Mark" : "Marks"})`
+                    : `Result: Incorrect (${
+                        q.type === "MCQ" ? `−${(q.marks / 3).toFixed(2)}` : "0"
+                      } Marks)`}
+                </span>
+                <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-bold text-slate-700">
+                  Topic: {q.topicName}
+                </span>
+              </div>
+              <div className="mt-1.5 flex flex-wrap gap-4 text-[11px] font-bold">
+                <span>
+                  Your Answer:{" "}
+                  {q.type === "MCQ"
+                    ? selectedMcq || "Not selected"
+                    : q.type === "MSQ"
+                    ? selectedMsq.length
+                      ? selectedMsq.join(", ")
+                      : "Not selected"
+                    : natInput.trim() || "Empty"}
+                </span>
+                <span className="text-emerald-800">
+                  Correct Answer: {formattedCorrectAnswer}
+                </span>
+                <span>Confidence Match: {q.confidence}%</span>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -608,6 +623,27 @@ export default function GatePredictorApp() {
   const [showBreakModal, setShowBreakModal] = useState<boolean>(false);
   const [waterSeconds, setWaterSeconds] = useState<number>(30 * 60);
   const [showWaterModal, setShowWaterModal] = useState<boolean>(false);
+  const [screenSeconds, setScreenSeconds] = useState<number>(25 * 60);
+  const [showScreenBreak, setShowScreenBreak] = useState<boolean>(false);
+
+  // 25-minute on-screen eye-rest timer (pops 90s break with Doraemon & Shinchan)
+  useEffect(() => {
+    const id = setInterval(() => {
+      setScreenSeconds((s) => {
+        if (s <= 1) {
+          setShowScreenBreak(true);
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const resetScreenTimer = () => {
+    setScreenSeconds(25 * 60);
+    setShowScreenBreak(false);
+  };
 
   const [subjectBank, setSubjectBank] = useState<BankQuestion[]>([]);
   const [bankLoading, setBankLoading] = useState<boolean>(false);
@@ -964,10 +1000,28 @@ export default function GatePredictorApp() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/shinchan-break.jpg"
-                alt="Study Garden Mascot"
+                alt="Shinchan & Shiro mascot"
                 className="h-full w-full object-cover"
               />
             </div>
+            <button
+              type="button"
+              onClick={() =>
+                setReaction(
+                  createDoraemonReaction(true, "Daily Pep Talk")
+                )
+              }
+              title="Click Doraemon for a quick pep talk!"
+              className="animate-float-slow h-11 w-11 overflow-hidden rounded-2xl border-2 border-sky-200 bg-white shadow-md transition hover:scale-105"
+              style={{ animationDelay: "0.5s" }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={DORAEMON_STICKERS.sparkle}
+                alt="Click Doraemon for motivation"
+                className="h-full w-full object-cover"
+              />
+            </button>
             <div>
               <h1 className="font-display text-lg font-bold tracking-tight text-slate-800 sm:text-xl">
                 Neha&apos;s GATE 2027 Study Garden
@@ -987,6 +1041,16 @@ export default function GatePredictorApp() {
             >
               <Heart className="h-3.5 w-3.5 fill-pink-400 text-pink-500" />
               {solvedCount % 10}/10 Break
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowScreenBreak(true)}
+              title="90s Doraemon & Shinchan eye-rest break every 25 min (click to preview!)"
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-violet-200 bg-violet-50 px-3 py-1.5 font-mono text-xs font-extrabold text-violet-700 shadow-sm transition hover:bg-violet-100"
+            >
+              <Eye className="h-3.5 w-3.5 text-violet-500" />
+              {String(Math.floor(screenSeconds / 60)).padStart(2, "0")}:
+              {String(screenSeconds % 60).padStart(2, "0")}
             </button>
             <button
               type="button"
@@ -1219,10 +1283,17 @@ export default function GatePredictorApp() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setShowBreakModal(true)}
-                      className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-extrabold text-emerald-700 transition hover:bg-emerald-100"
+                      onClick={() => setShowScreenBreak(true)}
+                      className="rounded-2xl border-2 border-violet-200 bg-violet-50 px-3.5 py-2.5 text-xs font-extrabold text-violet-700 transition hover:bg-violet-100"
                     >
-                      Preview Break
+                      90s Break Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowBreakModal(true)}
+                      className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-extrabold text-emerald-700 transition hover:bg-emerald-100"
+                    >
+                      10-Q Break
                     </button>
                   </div>
                 </div>
@@ -1524,8 +1595,30 @@ export default function GatePredictorApp() {
                   Loading 120+ cozy questions...
                 </div>
               ) : filteredQuestions.length === 0 ? (
-                <div className="cute-card rounded-3xl p-8 text-center text-sm font-bold text-slate-500">
-                  No questions match the current filter.
+                <div className="cute-card flex flex-col items-center gap-3 rounded-3xl p-8 text-center">
+                  <div className="h-24 w-24 overflow-hidden rounded-2xl border-2 border-sky-200 bg-white shadow-sm">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={DORAEMON_STICKERS.balloon}
+                      alt="Doraemon friendly balloon sticker"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <p className="text-sm font-bold text-slate-600">
+                    No questions match the current filter — try resetting, Neha!
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTypeFilter("ALL");
+                      setCategoryFilter("ALL");
+                      setSearchQuery("");
+                      setBatchRange(null);
+                    }}
+                    className="rounded-full bg-gradient-to-r from-sky-400 to-blue-400 px-4 py-1.5 text-xs font-extrabold text-white shadow-sm hover:brightness-105"
+                  >
+                    Reset Filters
+                  </button>
                 </div>
               ) : (
                 <>
@@ -1673,6 +1766,11 @@ export default function GatePredictorApp() {
         open={showWaterModal}
         onDrankWater={resetWaterTimer}
         onClose={() => setShowWaterModal(false)}
+      />
+      <ScreenBreak90sModal
+        open={showScreenBreak}
+        onComplete={resetScreenTimer}
+        onClose={() => setShowScreenBreak(false)}
       />
     </div>
   );

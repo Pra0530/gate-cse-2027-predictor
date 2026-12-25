@@ -18,6 +18,7 @@ import { PREDICTED_QUESTIONS, QuestionType, SUBJECTS, SubjectId } from "../data/
 import { cleanQuestionText } from "../utils/formatQuestion";
 import { getConceptHint } from "../utils/conceptHints";
 import { formatNatAnswer, isNatAnswerCorrect } from "../utils/gradeAnswer";
+import { DORAEMON_STICKERS } from "./StudyCompanions";
 
 export interface TestQuestion {
   id: string;
@@ -383,11 +384,27 @@ export default function LiveMockTest() {
       <div className="space-y-5">
         <div className="cute-card rounded-[2rem] p-6">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
-            <div>
-              <h2 className="font-display text-2xl font-bold text-slate-800">
-                Your Cozy Score Report
-              </h2>
-              <p className="text-xs font-semibold text-slate-500">{testTitle}</p>
+            <div className="flex items-center gap-3.5">
+              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 border-white bg-white shadow-md">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={
+                    scoreSummary.accuracy >= 60
+                      ? DORAEMON_STICKERS.congrats
+                      : DORAEMON_STICKERS.clap
+                  }
+                  alt="Doraemon score reaction sticker"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div>
+                <h2 className="font-display text-2xl font-bold text-slate-800">
+                  {scoreSummary.accuracy >= 60
+                    ? "Woohoo! Great Job, Neha!"
+                    : "Keep Going, Neha! Doraemon Believes in You!"}
+                </h2>
+                <p className="text-xs font-semibold text-slate-500">{testTitle}</p>
+              </div>
             </div>
             <button
               type="button"
