@@ -13,7 +13,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Send today's schedule link via Gmail SMTP
+      - name: Send today's scheduled subject link via Gmail SMTP
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
@@ -29,17 +29,8 @@ jobs:
           from email.mime.text import MIMEText
 
           subjects = [
-              ("algo", "Algorithms (Graphs first!)"),
-              ("os", "Operating Systems"),
-              ("cn", "Computer Networks"),
-              ("dbms", "Databases (DBMS)"),
-              ("math", "Engineering & Discrete Math"),
-              ("coa", "COA"),
-              ("toc", "Theory of Computation"),
-              ("pds", "C & Data Structures"),
-              ("digital", "Digital Logic"),
-              ("cd", "Compiler Design"),
-              ("aptitude", "General Aptitude"),
+              "algo", "os", "cn", "dbms", "math",
+              "coa", "toc", "pds", "digital", "cd", "aptitude",
           ]
 
           start = datetime.date(2026, 12, 26)
@@ -53,35 +44,20 @@ jobs:
 
           if day_num <= 33:
               phase = (day_num - 1) // 11 + 1
-              sid, sname = subjects[(day_num - 1) % 11]
+              sid = subjects[(day_num - 1) % 11]
               q_start = (phase - 1) * 41 + 1
               q_end = phase * 41
-              body = (
-                  f"Hi Neha,\n\n"
-                  f"Day {day_num}/43 of the GATE CSE 2027 Predictor Sprint ({today}):\n"
-                  f"- Subject: {sname}\n"
-                  f"- Phase {phase} Target: Questions Q{q_start}–Q{q_end} (41 questions)\n\n"
-                  f"Open today's exact question batch:\n{app_url}/?tab=questions&subject={sid}&start={q_start}&end={q_end}\n\n"
-                  f"Open Full 43-Day Schedule:\n{app_url}/?tab=schedule\n\n"
-                  f"Take a Live Timed Example Test:\n{app_url}/?tab=test\n\n"
-                  f"All the best!"
-              )
+              body = f"{app_url}/?tab=questions&subject={sid}&start={q_start}&end={q_end}"
           else:
-              body = (
-                  f"Hi Neha,\n\n"
-                  f"Day {day_num}/43 — Final Mock & Revision Phase ({today})!\n\n"
-                  f"Take today's Live Timed CBT Test:\n{app_url}/?tab=test\n\n"
-                  f"View the 43-Day Schedule:\n{app_url}/?tab=schedule\n\n"
-                  f"All the best!"
-              )
+              body = f"{app_url}/?tab=test"
 
           msg = MIMEText(body)
-          msg["Subject"] = f"GATE CSE 2027 — Day {day_num}/43 Study Schedule & Live Test"
+          msg["Subject"] = f"GATE CSE 2027 — Day {day_num}/43"
           msg["From"] = os.environ["GMAIL_USER"]
           msg["To"] = os.environ["RECIPIENT_EMAIL"]
 
           with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
               server.login(os.environ["GMAIL_USER"], os.environ["GMAIL_APP_PASSWORD"])
               server.send_message(msg)
-          print(f"Sent Day {day_num} email to {os.environ['RECIPIENT_EMAIL']}")
+          print(f"Sent Day {day_num} link to {os.environ['RECIPIENT_EMAIL']}: {body}")
           EOF
