@@ -19,6 +19,7 @@ import {
   Heart,
   Layers,
   Lightbulb,
+  PlayCircle,
   Repeat,
   Search,
   Sparkles,
@@ -43,6 +44,11 @@ import {
   ScheduleDay,
   TOTAL_SCHEDULE_QUESTIONS,
 } from "../data/scheduleData";
+import {
+  SUBJECT_PRIMARY_VIDEO,
+  YOUTUBE_RESOURCES,
+  YouTubeType,
+} from "../data/youtubeResources";
 import LiveMockTest from "./LiveMockTest";
 import { cleanQuestionText } from "../utils/formatQuestion";
 import { getConceptHint } from "../utils/conceptHints";
@@ -616,6 +622,7 @@ export default function GatePredictorApp() {
 
   const [completedDays, setCompletedDays] = useState<number[]>([]);
   const [phaseFilter, setPhaseFilter] = useState<string>("ALL");
+  const [ytFilter, setYtFilter] = useState<YouTubeType | "ALL">("ALL");
 
   const [solvedCount, setSolvedCount] = useState<number>(0);
   const [solvedQuestionIds, setSolvedQuestionIds] = useState<string[]>([]);
@@ -1416,7 +1423,7 @@ export default function GatePredictorApp() {
                     icon: Sparkles,
                   },
                   { id: "topics", label: "Heatmaps", icon: Target },
-                  { id: "resources", label: "Repos", icon: GitBranch },
+                  { id: "resources", label: "YT & Repos", icon: PlayCircle },
                   { id: "architecture", label: "ML Model", icon: Cpu },
                 ] as const
               ).map(({ id, label, icon: Icon }) => (
@@ -1493,6 +1500,17 @@ export default function GatePredictorApp() {
                         ? "Start Live Test"
                         : `Solve Q${todaySchedule.questionStart}–Q${todaySchedule.questionEnd} →`}
                     </button>
+                    {!todaySchedule.isMockDay && todaySchedule.subjectId !== "all" && (
+                      <a
+                        href={SUBJECT_PRIMARY_VIDEO[todaySchedule.subjectId].url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-extrabold text-rose-700 transition hover:bg-rose-100"
+                      >
+                        <PlayCircle className="h-3.5 w-3.5 text-rose-500" />
+                        {SUBJECT_PRIMARY_VIDEO[todaySchedule.subjectId].label}
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => setShowScreenBreak(true)}
@@ -1634,20 +1652,32 @@ export default function GatePredictorApp() {
                         </p>
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px]">
+                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px]">
                         <span className="inline-flex items-center gap-1.5 font-bold text-slate-500">
                           <span>{d.phase.split(":")[0]}</span>
                           <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700">
                             {d.estimatedTime}
                           </span>
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => openScheduleDay(d)}
-                          className="font-extrabold text-sky-600 hover:text-sky-700 hover:underline"
-                        >
-                          {d.isMockDay ? "Open Live Test →" : `Open ${d.questionCount} Qs →`}
-                        </button>
+                        <div className="flex items-center gap-2.5">
+                          {!d.isMockDay && d.subjectId !== "all" && (
+                            <a
+                              href={SUBJECT_PRIMARY_VIDEO[d.subjectId].url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-bold text-rose-600 hover:text-rose-700 hover:underline"
+                            >
+                              <PlayCircle className="h-3 w-3" /> YT
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => openScheduleDay(d)}
+                            className="font-extrabold text-sky-600 hover:text-sky-700 hover:underline"
+                          >
+                            {d.isMockDay ? "Open Live Test →" : `Open ${d.questionCount} Qs →`}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -1864,43 +1894,132 @@ export default function GatePredictorApp() {
             </div>
           )}
 
-          {/* TAB: RESOURCES */}
+          {/* TAB: YOUTUBE & RESOURCES */}
           {activeTab === "resources" && (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {GITHUB_RESOURCES.map((res) => (
-                <a
-                  key={res.id}
-                  href={res.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="cute-card cute-card-hover group flex flex-col justify-between rounded-3xl p-5"
-                >
+            <div className="space-y-6">
+              {/* Verified YouTube Section */}
+              <div className="cute-card rounded-3xl p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-sky-700">
-                        {res.category}
-                      </span>
-                      <ExternalLink className="h-3.5 w-3.5 text-slate-400 group-hover:text-sky-600" />
-                    </div>
-                    <h3 className="font-display text-base font-bold text-slate-800 group-hover:text-sky-700">
-                      {res.name}
-                    </h3>
-                    <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-500">
-                      {res.description}
+                    <h2 className="font-display flex items-center gap-2 text-lg font-bold text-slate-800">
+                      <PlayCircle className="h-5 w-5 text-rose-500" />
+                      Verified YouTube Guides &amp; PYQ Marathons
+                    </h2>
+                    <p className="text-xs font-semibold text-slate-500">
+                      {currentSubjectInfo
+                        ? `Showing verified videos for ${currentSubjectInfo.name} + full GATE marathons`
+                        : `Showing all ${YOUTUBE_RESOURCES.length} oEmbed-verified GATE CSE playlists, one-shots & PYQ marathons`}
                     </p>
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {res.highlights.map((h) => (
-                      <span
-                        key={h}
-                        className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-600"
+                  <div className="flex flex-wrap gap-1.5">
+                    {(["ALL", "One-Shot Revision", "PYQ Session", "Concept Playlist"] as const).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setYtFilter(t)}
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                          ytFilter === t
+                            ? "bg-rose-500 text-white shadow-sm"
+                            : "bg-rose-50 text-rose-700 hover:bg-rose-100"
+                        }`}
                       >
-                        {h}
-                      </span>
+                        {t === "ALL" ? "All Types" : t}
+                      </button>
                     ))}
                   </div>
-                </a>
-              ))}
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {YOUTUBE_RESOURCES.filter((yt) => {
+                    if (
+                      selectedSubject !== "all" &&
+                      yt.subjectId !== selectedSubject &&
+                      yt.subjectId !== "marathons"
+                    ) {
+                      return false;
+                    }
+                    if (ytFilter !== "ALL" && yt.type !== ytFilter) return false;
+                    return true;
+                  }).map((yt) => (
+                    <a
+                      key={yt.id}
+                      href={yt.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cute-card-hover group flex flex-col justify-between rounded-2xl border-2 border-rose-100 bg-white p-4 shadow-sm"
+                    >
+                      <div>
+                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
+                              yt.type === "One-Shot Revision"
+                                ? "bg-rose-100 text-rose-700"
+                                : yt.type === "PYQ Session"
+                                ? "bg-emerald-100 text-emerald-700"
+                                : "bg-sky-100 text-sky-700"
+                            }`}
+                          >
+                            {yt.type}
+                          </span>
+                          <ExternalLink className="h-3.5 w-3.5 text-slate-400 group-hover:text-rose-500" />
+                        </div>
+                        <h3 className="text-sm font-bold text-slate-800 group-hover:text-rose-600">
+                          {yt.title}
+                        </h3>
+                        <p className="mt-0.5 text-[11px] font-bold text-slate-500">
+                          {yt.creator}
+                        </p>
+                      </div>
+                      <p className="mt-2 text-xs font-semibold leading-snug text-slate-600">
+                        {yt.covers}
+                      </p>
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              {/* GitHub & Mock Platforms */}
+              <div>
+                <h3 className="font-display mb-3 px-1 text-base font-bold text-slate-700">
+                  GitHub Repositories, Notes &amp; Mock Platforms
+                </h3>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {GITHUB_RESOURCES.map((res) => (
+                    <a
+                      key={res.id}
+                      href={res.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cute-card cute-card-hover group flex flex-col justify-between rounded-3xl p-5"
+                    >
+                      <div>
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-sky-700">
+                            {res.category}
+                          </span>
+                          <ExternalLink className="h-3.5 w-3.5 text-slate-400 group-hover:text-sky-600" />
+                        </div>
+                        <h3 className="font-display text-base font-bold text-slate-800 group-hover:text-sky-700">
+                          {res.name}
+                        </h3>
+                        <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-500">
+                          {res.description}
+                        </p>
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {res.highlights.map((h) => (
+                          <span
+                            key={h}
+                            className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-600"
+                          >
+                            {h}
+                          </span>
+                        ))}
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
