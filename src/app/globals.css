@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0b1220;
+  --foreground: #f1f5f9;
 }
 
 @theme inline {
@@ -12,15 +12,88 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Soft cute animated sunlit meadow backdrop blended over slate for easy reading */
+body {
+  background-color: #0b1220;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.14), transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(250, 204, 21, 0.10), transparent 34%),
+    radial-gradient(circle at 75% 82%, rgba(52, 211, 153, 0.12), transparent 40%),
+    radial-gradient(circle at 20% 85%, rgba(244, 114, 182, 0.10), transparent 38%);
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+@keyframes floatZzz {
+  0% {
+    transform: translateY(0) scale(0.85) rotate(-6deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-48px) scale(1.2) rotate(10deg);
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes bouncePop {
+  0% {
+    transform: translateY(20px) scale(0.92);
+    opacity: 0;
+  }
+  65% {
+    transform: translateY(-4px) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes breatheCircle {
+  0%, 100% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.35);
+  }
+  50% {
+    transform: scale(1.18);
+    box-shadow: 0 0 28px 8px rgba(52, 211, 153, 0.25);
+  }
+}
+
+@keyframes dropletFall {
+  0% {
+    transform: translateY(-16px) scale(0.85);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(42px) scale(1.05);
+    opacity: 0;
+  }
+}
+
+.animate-float-zzz {
+  animation: floatZzz 2.6s ease-in-out infinite;
+}
+
+.animate-bounce-pop {
+  animation: bouncePop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-breathe {
+  animation: breatheCircle 6s ease-in-out infinite;
+}
+
+.animate-droplet {
+  animation: dropletFall 1.8s ease-in infinite;
 }

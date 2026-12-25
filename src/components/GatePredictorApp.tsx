@@ -12,9 +12,11 @@ import {
   ChevronDown,
   ChevronUp,
   Cpu,
+  Droplets,
   ExternalLink,
   Flame,
   GitBranch,
+  Heart,
   Layers,
   Repeat,
   Search,
@@ -39,6 +41,14 @@ import {
   TOTAL_SCHEDULE_QUESTIONS,
 } from "../data/scheduleData";
 import LiveMockTest from "./LiveMockTest";
+import { cleanQuestionText } from "../utils/formatQuestion";
+import {
+  DoraemonReaction,
+  DoraemonReactionToast,
+  ShinchanBreakModal,
+  WaterReminderModal,
+  createDoraemonReaction,
+} from "./StudyCompanions";
 
 type ActiveTab = "schedule" | "test" | "questions" | "topics" | "resources" | "architecture";
 
@@ -86,7 +96,15 @@ function heatCellClass(val: number) {
   return "bg-slate-800/80 text-slate-500 border border-slate-700/60";
 }
 
-function QuestionCard({ q, indexNum }: { q: BankQuestion; indexNum?: number }) {
+function QuestionCard({
+  q,
+  indexNum,
+  onSolved,
+}: {
+  q: BankQuestion;
+  indexNum?: number;
+  onSolved: (isCorrect: boolean, topicName: string) => void;
+}) {
   const [selectedMcq, setSelectedMcq] = useState<string>("");
   const [selectedMsq, setSelectedMsq] = useState<string[]>([]);
   const [natInput, setNatInput] = useState<string>("");
@@ -180,7 +198,7 @@ function QuestionCard({ q, indexNum }: { q: BankQuestion; indexNum?: number }) {
       </div>
 
       <p className="mb-4 whitespace-pre-line text-sm leading-relaxed text-slate-100">
-        {q.question}
+        {cleanQuestionText(q.question)}
       </p>
 
       {q.options && q.options.length > 0 && (q.type === "MCQ" || q.type === "MSQ") && (
@@ -221,7 +239,7 @@ function QuestionCard({ q, indexNum }: { q: BankQuestion; indexNum?: number }) {
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border border-slate-600 font-mono text-xs font-semibold">
                   {letter}
                 </span>
-                <span>{opt}</span>
+                <span>{cleanQuestionText(opt)}</span>
               </button>
             );
           })}
@@ -252,6 +270,32 @@ function QuestionCard({ q, indexNum }: { q: BankQuestion; indexNum?: number }) {
               onClick={() => {
                 setChecked(true);
                 setShowExplanation(true);
+                // Compute correctness immediately to trigger Doraemon reaction
+                let ok = false;
+                if (q.type === "MCQ") {
+                  ok = selectedMcq === String(q.correctAnswer).toUpperCase();
+                } else if (q.type === "MSQ") {
+                  const exp = (Array.isArray(q.correctAnswer)
+                    ? q.correctAnswer
+                    : [String(q.correctAnswer)]
+                  )
+                    .map((x) => x.toUpperCase())
+                    .sort();
+                  const act = [...selectedMsq].sort();
+                  ok = exp.length === act.length && exp.every((v, i) => v === act[i]);
+                } else {
+                  const ci = natInput.trim();
+                  const ce = String(q.correctAnswer).trim();
+                  if (ci === ce) ok = true;
+                  else {
+                    const ni = Number(ci);
+                    const ne = Number(ce);
+                    if (!Number.isNaN(ni) && !Number.isNaN(ne) && ci !== "") {
+                      ok = Math.abs(ni - ne) <= 0.02;
+                    }
+                  }
+                }
+                onSolved(ok, q.topicName);
               }}
               className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-500"
             >
@@ -321,7 +365,7 @@ function QuestionCard({ q, indexNum }: { q: BankQuestion; indexNum?: number }) {
               </a>
             )}
           </div>
-          <p className="whitespace-pre-line">{q.explanation}</p>
+          <p className="whitespace-pre-line">{cleanQuestionText(q.explanation)}</p>
           {q.verifiedBy && (
             <p className="mt-2 text-[11px] text-emerald-400/90">
               Verified by: {q.verifiedBy}
@@ -455,6 +499,48 @@ export default function GatePredictorApp() {
   const [completedDays, setCompletedDays] = useState<number[]>([]);
   const [phaseFilter, setPhaseFilter] = useState<string>("ALL");
 
+  // Cute study companions state: Doraemon reactions, 10-Q Shinchan break, 30m water reminder
+  const [solvedCount, setSolvedCount] = useState<number>(0);
+  const [reaction, setReaction] = useState<DoraemonReaction | null>(null);
+  const [showBreakModal, setShowBreakModal] = useState<boolean>(false);
+  const [waterSeconds, setWaterSeconds] = useState<number>(30 * 60);
+  const [showWaterModal, setShowWaterModal] = useState<boolean>(false);
+
+  // 30-minute water reminder countdown
+  useEffect(() => {
+    const id = setInterval(() => {
+      setWaterSeconds((s) => {
+        if (s <= 1) {
+          setShowWaterModal(true);
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const handleQuestionSolved = (isCorrect: boolean, topicName: string) => {
+    setReaction(createDoraemonReaction(isCorrect, topicName));
+    setSolvedCount((prev) => {
+      const next = prev + 1;
+      try {
+        localStorage.setItem("gate2027_solved_count", String(next));
+      } catch {
+        // ignore
+      }
+      if (next % 10 === 0) {
+        setTimeout(() => setShowBreakModal(true), 1800);
+      }
+      return next;
+    });
+  };
+
+  const resetWaterTimer = () => {
+    setWaterSeconds(30 * 60);
+    setShowWaterModal(false);
+  };
+
   const [subjectBank, setSubjectBank] = useState<BankQuestion[]>([]);
   const [bankLoading, setBankLoading] = useState<boolean>(false);
   const [repeatedModels, setRepeatedModels] = useState<Record<string, RepeatedModel[]>>({});
@@ -471,6 +557,8 @@ export default function GatePredictorApp() {
     try {
       const saved = localStorage.getItem("gate2027_completed_days");
       if (saved) setCompletedDays(JSON.parse(saved));
+      const savedSolved = Number(localStorage.getItem("gate2027_solved_count") || 0);
+      if (!Number.isNaN(savedSolved) && savedSolved > 0) setSolvedCount(savedSolved);
     } catch {
       // ignore storage errors
     }
@@ -659,14 +747,33 @@ export default function GatePredictorApp() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowBreakModal(true)}
+              title="Break triggers automatically every 10 questions solved (click to preview)"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-400/15 px-2.5 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/25"
+            >
+              <Heart className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
+              {solvedCount % 10}/10 Break
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowWaterModal(true)}
+              title="Hydration reminder pops every 30 min (click to preview)"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/40 bg-sky-500/15 px-2.5 py-1.5 font-mono text-xs font-semibold text-sky-200 transition hover:bg-sky-500/25"
+            >
+              <Droplets className="h-3.5 w-3.5 text-sky-400" />
+              {String(Math.floor(waterSeconds / 60)).padStart(2, "0")}:
+              {String(waterSeconds % 60).padStart(2, "0")}
+            </button>
             <button
               type="button"
               onClick={() => setActiveTab("test")}
               className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500"
             >
               <Award className="h-3.5 w-3.5" />
-              Live Example Test
+              Live Test
             </button>
             <a
               href="https://www.tcsion.com/OnlineAssessment/ScientificCalculator/Calculator.html"
@@ -1095,7 +1202,12 @@ export default function GatePredictorApp() {
               ) : (
                 <>
                   {filteredQuestions.slice(0, visibleLimit).map(({ q, indexNum }) => (
-                    <QuestionCard key={q.id} q={q} indexNum={indexNum} />
+                    <QuestionCard
+                      key={q.id}
+                      q={q}
+                      indexNum={indexNum}
+                      onSolved={handleQuestionSolved}
+                    />
                   ))}
                   {visibleLimit < filteredQuestions.length && (
                     <div className="pt-2 text-center">
@@ -1219,6 +1331,22 @@ export default function GatePredictorApp() {
           )}
         </main>
       </div>
+
+      {/* Cute Study Companion Overlays */}
+      <DoraemonReactionToast
+        reaction={reaction}
+        onClose={() => setReaction(null)}
+      />
+      <ShinchanBreakModal
+        open={showBreakModal}
+        solvedCount={solvedCount}
+        onClose={() => setShowBreakModal(false)}
+      />
+      <WaterReminderModal
+        open={showWaterModal}
+        onDrankWater={resetWaterTimer}
+        onClose={() => setShowWaterModal(false)}
+      />
     </div>
   );
 }

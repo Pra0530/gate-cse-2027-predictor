@@ -14,6 +14,7 @@ import {
   Calculator,
 } from "lucide-react";
 import { PREDICTED_QUESTIONS, QuestionType, SUBJECTS, SubjectId } from "../data/gateData";
+import { cleanQuestionText } from "../utils/formatQuestion";
 
 export interface TestQuestion {
   id: string;
@@ -482,7 +483,7 @@ export default function LiveMockTest() {
                   )}
                 </div>
                 <p className="mb-2 whitespace-pre-line text-sm text-slate-100">
-                  {q.question}
+                  {cleanQuestionText(q.question)}
                 </p>
                 <div className="mb-2 flex flex-wrap gap-4 text-[11px]">
                   <span className="text-slate-400">
@@ -505,7 +506,7 @@ export default function LiveMockTest() {
                   </span>
                 </div>
                 <p className="rounded border border-slate-800 bg-slate-950 p-3 whitespace-pre-line text-slate-300">
-                  {q.explanation}
+                  {cleanQuestionText(q.explanation)}
                 </p>
               </div>
             );
@@ -561,7 +562,7 @@ export default function LiveMockTest() {
           </div>
 
           <p className="mb-5 whitespace-pre-line text-sm leading-relaxed text-slate-100">
-            {currentQ.question}
+            {cleanQuestionText(currentQ.question)}
           </p>
 
           {currentQ.options &&
@@ -591,7 +592,7 @@ export default function LiveMockTest() {
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border border-slate-600 font-mono text-xs font-bold">
                         {letter}
                       </span>
-                      <span>{opt}</span>
+                      <span>{cleanQuestionText(opt)}</span>
                     </button>
                   );
                 })}
