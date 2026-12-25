@@ -1,0 +1,859 @@
+{
+  "metadata": {
+    "targetExam": "GATE CSE 2027",
+    "generatedAt": "2026-12-25T18:45:02.094295+00:00",
+    "mode": "demo",
+    "yearsWindow": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "models": {
+      "embedding": "demo-hash-128d",
+      "reranker": "demo-lexical-overlap",
+      "survival": "lifelines.CoxPHFitter + WeibullAFTFitter",
+      "classifier": "lightgbm.LGBMClassifier",
+      "generatorVerifier": "demo-deterministic-solver",
+      "qloraConfig": {
+        "base_model": "Qwen/Qwen2.5-7B-Instruct",
+        "load_in_4bit": true,
+        "bnb_4bit_quant_type": "nf4",
+        "bnb_4bit_compute_dtype": "bfloat16",
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj"
+        ],
+        "learning_rate": 0.0002,
+        "num_train_epochs": 3,
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8
+      }
+    }
+  },
+  "resourceSources": [
+    {
+      "repo": "Priyanshuu-2109/GATE-CSE-notes",
+      "type": "Markdown/PDF Notes",
+      "url": "https://github.com/Priyanshuu-2109/GATE-CSE-notes"
+    },
+    {
+      "repo": "GATEOverflow/GO-PDFs",
+      "type": "PYQ Compendium & Solutions",
+      "url": "https://github.com/GATEOverflow/GO-PDFs"
+    },
+    {
+      "repo": "Aparnaraha/Gate2027",
+      "type": "Structured Syllabus & Notes",
+      "url": "https://github.com/Aparnaraha/Gate2027"
+    },
+    {
+      "repo": "gadepall/GATE",
+      "type": "Problem Sets & LaTeX Sources",
+      "url": "https://github.com/gadepall/GATE"
+    }
+  ],
+  "latentTopics": {
+    "method": "subject-topic-fallback",
+    "num_topics": 16,
+    "topic_labels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "topic_names": {
+      "0": "Algorithms::Graph Algorithms",
+      "1": "Algorithms::Dynamic Programming",
+      "2": "Algorithms::NP-Completeness",
+      "3": "Operating Systems::CPU Scheduling & Deadlocks",
+      "4": "Operating Systems::Memory Management",
+      "5": "Operating Systems::Synchronization",
+      "6": "Databases::Indexing & File Structures",
+      "7": "Databases::Transaction Management",
+      "8": "Databases::Relational Algebra & SQL",
+      "9": "Computer Networks::Transport Layer",
+      "10": "Computer Networks::Network Layer",
+      "11": "Theory of Computation::Undecidability",
+      "12": "Theory of Computation::Context-Free Grammars",
+      "13": "Compiler Design::Syntax Analysis",
+      "14": "Computer Organization::Pipelining & Cache",
+      "15": "Discrete Mathematics::Graph Theory & Combinatorics"
+    }
+  },
+  "subjectSummary": [
+    {
+      "subject": "Computer Organization",
+      "topicCount": 1,
+      "avg2027Probability": 0.7979,
+      "max2027Probability": 0.7979,
+      "gapCount": 0,
+      "total10yHits": 2
+    },
+    {
+      "subject": "Operating Systems",
+      "topicCount": 3,
+      "avg2027Probability": 0.766,
+      "max2027Probability": 0.8673,
+      "gapCount": 2,
+      "total10yHits": 3
+    },
+    {
+      "subject": "Algorithms",
+      "topicCount": 3,
+      "avg2027Probability": 0.7502,
+      "max2027Probability": 0.8329,
+      "gapCount": 2,
+      "total10yHits": 3
+    },
+    {
+      "subject": "Computer Networks",
+      "topicCount": 2,
+      "avg2027Probability": 0.7006,
+      "max2027Probability": 0.8183,
+      "gapCount": 1,
+      "total10yHits": 3
+    },
+    {
+      "subject": "Databases",
+      "topicCount": 3,
+      "avg2027Probability": 0.5953,
+      "max2027Probability": 0.6897,
+      "gapCount": 3,
+      "total10yHits": 3
+    },
+    {
+      "subject": "Discrete Mathematics",
+      "topicCount": 1,
+      "avg2027Probability": 0.5636,
+      "max2027Probability": 0.5636,
+      "gapCount": 1,
+      "total10yHits": 1
+    },
+    {
+      "subject": "Theory of Computation",
+      "topicCount": 2,
+      "avg2027Probability": 0.5423,
+      "max2027Probability": 0.6536,
+      "gapCount": 2,
+      "total10yHits": 2
+    },
+    {
+      "subject": "Compiler Design",
+      "topicCount": 1,
+      "avg2027Probability": 0.5066,
+      "max2027Probability": 0.5066,
+      "gapCount": 1,
+      "total10yHits": 1
+    }
+  ],
+  "topicPredictions": [
+    {
+      "id": "CHK-OS-02",
+      "subject": "Operating Systems",
+      "topic": "Memory Management",
+      "subtopic": "Multi-level Paging & TLB Effective Access Time",
+      "sourceRepo": "Aparnaraha/Gate2027",
+      "centrality": 0.9775,
+      "total10yHits": 2,
+      "isHighCentralityGap": false,
+      "appearanceVector": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "features": {
+        "recency": 2.0,
+        "freq3y": 0.3333,
+        "freq5y": 0.2,
+        "freq10y": 0.2,
+        "periodicityScore": 1.0,
+        "resourceDensity": 0.591,
+        "msqNatDrift": 1.0,
+        "organizingIitWeight": 0.88,
+        "hazardScore": 0.9056
+      },
+      "pred2027Prob": 0.8673,
+      "priorityTier": "Critical"
+    },
+    {
+      "id": "CHK-ALG-01",
+      "subject": "Algorithms",
+      "topic": "Graph Algorithms",
+      "subtopic": "Minimum Spanning Trees & Cut Property",
+      "sourceRepo": "Priyanshuu-2109/GATE-CSE-notes",
+      "centrality": 0.8986,
+      "total10yHits": 2,
+      "isHighCentralityGap": false,
+      "appearanceVector": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "features": {
+        "recency": 0.0,
+        "freq3y": 0.3333,
+        "freq5y": 0.2,
+        "freq10y": 0.2,
+        "periodicityScore": 1.0,
+        "resourceDensity": 0.5594,
+        "msqNatDrift": 0.5,
+        "organizingIitWeight": 0.92,
+        "hazardScore": 0.705
+      },
+      "pred2027Prob": 0.8329,
+      "priorityTier": "Critical"
+    },
+    {
+      "id": "CHK-CN-01",
+      "subject": "Computer Networks",
+      "topic": "Transport Layer",
+      "subtopic": "TCP Congestion Control (AIMD, Slow Start)",
+      "sourceRepo": "Priyanshuu-2109/GATE-CSE-notes",
+      "centrality": 0.948,
+      "total10yHits": 2,
+      "isHighCentralityGap": false,
+      "appearanceVector": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "features": {
+        "recency": 1.0,
+        "freq3y": 0.3333,
+        "freq5y": 0.2,
+        "freq10y": 0.2,
+        "periodicityScore": 1.0,
+        "resourceDensity": 0.3792,
+        "msqNatDrift": 0.5,
+        "organizingIitWeight": 0.85,
+        "hazardScore": 0.7611
+      },
+      "pred2027Prob": 0.8183,
+      "priorityTier": "Critical"
+    },
+    {
+      "id": "CHK-COA-01",
+      "subject": "Computer Organization",
+      "topic": "Pipelining & Cache",
+      "subtopic": "Data Hazards, Forwarding & Set-Associative Cache",
+      "sourceRepo": "gadepall/GATE",
+      "centrality": 0.9194,
+      "total10yHits": 2,
+      "isHighCentralityGap": false,
+      "appearanceVector": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "features": {
+        "recency": 0.0,
+        "freq3y": 0.3333,
+        "freq5y": 0.2,
+        "freq10y": 0.2,
+        "periodicityScore": 1.0,
+        "resourceDensity": 0.3678,
+        "msqNatDrift": 1.0,
+        "organizingIitWeight": 0.87,
+        "hazardScore": 0.6608
+      },
+      "pred2027Prob": 0.7979,
+      "priorityTier": "Critical"
+    },
+    {
+      "id": "CHK-ALG-03",
+      "subject": "Algorithms",
+      "topic": "NP-Completeness",
+      "subtopic": "Polynomial-Time Reductions & 3-SAT",
+      "sourceRepo": "Priyanshuu-2109/GATE-CSE-notes",
+      "centrality": 0.97,
+      "total10yHits": 0,
+      "isHighCentralityGap": true,
+      "appearanceVector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "features": {
+        "recency": 10.0,
+        "freq3y": 0.0,
+        "freq5y": 0.0,
+        "freq10y": 0.0,
+        "periodicityScore": 0.0,
+        "resourceDensity": 0.588,
+        "msqNatDrift": 0.5,
+        "organizingIitWeight": 0.92,
+        "hazardScore": 1.0
+      },
+      "pred2027Prob": 0.7761,
+      "priorityTier": "Critical"
+    },
+    {
+      "id": "CHK-OS-01",
+      "subject": "Operating Systems",
+      "topic": "CPU Scheduling & Deadlocks",
+      "subtopic": "Banker's Algorithm & Resource Allocation",
+      "sourceRepo": "Priyanshuu-2109/GATE-CSE-notes",
+      "centrality": 0.9876,
+      "total10yHits": 0,
+      "isHighCentralityGap": true,
+      "appearanceVector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "features": {
+        "recency": 10.0,
+        "freq3y": 0.0,
+        "freq5y": 0.0,
+        "freq10y": 0.0,
+        "periodicityScore": 0.0,
+        "resourceDensity": 0.595,
+        "msqNatDrift": 0.5,
+        "organizingIitWeight": 0.88,
+        "hazardScore": 0.9646
+      },
+      "pred2027Prob": 0.7643,
+      "priorityTier": "Critical"
+    },
+    {
+      "id": "CHK-DB-01",
+      "subject": "Databases",
+      "topic": "Indexing & File Structures",
+      "subtopic": "B+ Tree Order & Block Split Calculations",
+      "sourceRepo": "Priyanshuu-2109/GATE-CSE-notes",
+      "centrality": 0.8932,
+      "total10yHits": 1,
+      "isHighCentralityGap": true,
+      "appearanceVector": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "features": {
+        "recency": 7.0,
+        "freq3y": 0.0,
+        "freq5y": 0.0,
+        "freq10y": 0.1,
+        "periodicityScore": 0.15,
+        "resourceDensity": 0.3573,
+        "msqNatDrift": 1.0,
+        "organizingIitWeight": 0.86,
+        "hazardScore": 0.7257
+      },
+      "pred2027Prob": 0.6897,
+      "priorityTier": "High"
+    },
+    {
+      "id": "CHK-OS-03",
+      "subject": "Operating Systems",
+      "topic": "Synchronization",
+      "subtopic": "Semaphores, Monitors & Readers-Writers",
+      "sourceRepo": "GATEOverflow/GO-PDFs",
+      "centrality": 0.9793,
+      "total10yHits": 1,
+      "isHighCentralityGap": true,
+      "appearanceVector": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "features": {
+        "recency": 5.0,
+        "freq3y": 0.0,
+        "freq5y": 0.0,
+        "freq10y": 0.1,
+        "periodicityScore": 0.15,
+        "resourceDensity": 0.5917,
+        "msqNatDrift": 0.0,
+        "organizingIitWeight": 0.88,
+        "hazardScore": 0.5074
+      },
+      "pred2027Prob": 0.6664,
+      "priorityTier": "High"
+    },
+    {
+      "id": "CHK-TOC-01",
+      "subject": "Theory of Computation",
+      "topic": "Undecidability",
+      "subtopic": "Rice's Theorem & Turing Machine Reductions",
+      "sourceRepo": "Priyanshuu-2109/GATE-CSE-notes",
+      "centrality": 0.9979,
+      "total10yHits": 1,
+      "isHighCentralityGap": true,
+      "appearanceVector": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "features": {
+        "recency": 6.0,
+        "freq3y": 0.0,
+        "freq5y": 0.0,
+        "freq10y": 0.1,
+        "periodicityScore": 0.15,
+        "resourceDensity": 0.3992,
+        "msqNatDrift": 0.0,
+        "organizingIitWeight": 0.84,
+        "hazardScore": 0.59
+      },
+      "pred2027Prob": 0.6536,
+      "priorityTier": "High"
+    },
+    {
+      "id": "CHK-ALG-02",
+      "subject": "Algorithms",
+      "topic": "Dynamic Programming",
+      "subtopic": "Matrix Chain & Optimal Substructure",
+      "sourceRepo": "Aparnaraha/Gate2027",
+      "centrality": 0.9078,
+      "total10yHits": 1,
+      "isHighCentralityGap": true,
+      "appearanceVector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "features": {
+        "recency": 4.0,
+        "freq3y": 0.0,
+        "freq5y": 0.2,
+        "freq10y": 0.1,
+        "periodicityScore": 0.15,
+        "resourceDensity": 0.5631,
+        "msqNatDrift": 1.0,
+        "organizingIitWeight": 0.92,
+        "hazardScore": 0.4248
+      },
+      "pred2027Prob": 0.6417,
+      "priorityTier": "High"
+    },
+    {
+      "id": "CHK-DB-02",
+      "subject": "Databases",
+      "topic": "Transaction Management",
+      "subtopic": "Conflict Serializability & Thomas Write Rule",
+      "sourceRepo": "Aparnaraha/Gate2027",
+      "centrality": 0.9342,
+      "total10yHits": 1,
+      "isHighCentralityGap": true,
+      "appearanceVector": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "features": {
+        "recency": 5.0,
+        "freq3y": 0.0,
+        "freq5y": 0.0,
+        "freq10y": 0.1,
+        "periodicityScore": 0.15,
+        "resourceDensity": 0.3737,
+        "msqNatDrift": 1.0,
+        "organizingIitWeight": 0.86,
+        "hazardScore": 0.4897
+      },
+      "pred2027Prob": 0.6207,
+      "priorityTier": "High"
+    },
+    {
+      "id": "CHK-CN-02",
+      "subject": "Computer Networks",
+      "topic": "Network Layer",
+      "subtopic": "CIDR Subnetting & Longest Prefix Match",
+      "sourceRepo": "gadepall/GATE",
+      "centrality": 0.9996,
+      "total10yHits": 1,
+      "isHighCentralityGap": true,
+      "appearanceVector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "features": {
+        "recency": 4.0,
+        "freq3y": 0.0,
+        "freq5y": 0.2,
+        "freq10y": 0.1,
+        "periodicityScore": 0.15,
+        "resourceDensity": 0.3998,
+        "msqNatDrift": 1.0,
+        "organizingIitWeight": 0.85,
+        "hazardScore": 0.3628
+      },
+      "pred2027Prob": 0.5829,
+      "priorityTier": "High"
+    },
+    {
+      "id": "CHK-DM-01",
+      "subject": "Discrete Mathematics",
+      "topic": "Graph Theory & Combinatorics",
+      "subtopic": "Chromatic Number, Planar Graphs & Euler Formula",
+      "sourceRepo": "gadepall/GATE",
+      "centrality": 0.9678,
+      "total10yHits": 1,
+      "isHighCentralityGap": true,
+      "appearanceVector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "features": {
+        "recency": 3.0,
+        "freq3y": 0.0,
+        "freq5y": 0.2,
+        "freq10y": 0.1,
+        "periodicityScore": 0.15,
+        "resourceDensity": 0.3871,
+        "msqNatDrift": 1.0,
+        "organizingIitWeight": 0.9,
+        "hazardScore": 0.2891
+      },
+      "pred2027Prob": 0.5636,
+      "priorityTier": "High"
+    },
+    {
+      "id": "CHK-CD-01",
+      "subject": "Compiler Design",
+      "topic": "Syntax Analysis",
+      "subtopic": "LR(1), LALR(1) & Shift-Reduce Conflicts",
+      "sourceRepo": "Priyanshuu-2109/GATE-CSE-notes",
+      "centrality": 0.9218,
+      "total10yHits": 1,
+      "isHighCentralityGap": true,
+      "appearanceVector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "features": {
+        "recency": 3.0,
+        "freq3y": 0.0,
+        "freq5y": 0.2,
+        "freq10y": 0.1,
+        "periodicityScore": 0.15,
+        "resourceDensity": 0.3687,
+        "msqNatDrift": 1.0,
+        "organizingIitWeight": 0.78,
+        "hazardScore": 0.1829
+      },
+      "pred2027Prob": 0.5066,
+      "priorityTier": "High"
+    },
+    {
+      "id": "CHK-DB-03",
+      "subject": "Databases",
+      "topic": "Relational Algebra & SQL",
+      "subtopic": "Division Operator, Tuple Calculus & Nested Queries",
+      "sourceRepo": "GATEOverflow/GO-PDFs",
+      "centrality": 0.9498,
+      "total10yHits": 1,
+      "isHighCentralityGap": true,
+      "appearanceVector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "features": {
+        "recency": 2.0,
+        "freq3y": 0.3333,
+        "freq5y": 0.2,
+        "freq10y": 0.1,
+        "periodicityScore": 0.15,
+        "resourceDensity": 0.3799,
+        "msqNatDrift": 1.0,
+        "organizingIitWeight": 0.86,
+        "hazardScore": 0.1357
+      },
+      "pred2027Prob": 0.4756,
+      "priorityTier": "High"
+    },
+    {
+      "id": "CHK-TOC-02",
+      "subject": "Theory of Computation",
+      "topic": "Context-Free Grammars",
+      "subtopic": "Pumping Lemma & Closure Properties",
+      "sourceRepo": "Aparnaraha/Gate2027",
+      "centrality": 1.0,
+      "total10yHits": 1,
+      "isHighCentralityGap": true,
+      "appearanceVector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "features": {
+        "recency": 1.0,
+        "freq3y": 0.3333,
+        "freq5y": 0.2,
+        "freq10y": 0.1,
+        "periodicityScore": 0.15,
+        "resourceDensity": 0.4,
+        "msqNatDrift": 1.0,
+        "organizingIitWeight": 0.84,
+        "hazardScore": 0.0
+      },
+      "pred2027Prob": 0.431,
+      "priorityTier": "Watchlist"
+    }
+  ],
+  "generatedQuestions": [
+    {
+      "chunk_id": "CHK-OS-02",
+      "subject": "Operating Systems",
+      "topic": "Memory Management",
+      "subtopic": "Multi-level Paging & TLB Effective Access Time",
+      "question_type": "MSQ",
+      "marks": 2,
+      "question": "[Operating Systems \u2014 Memory Management] Consider a formal system governed by Multi-level Paging & TLB Effective Access Time. Which of the following statements are ALWAYS true under standard GATE CSE assumptions?",
+      "options": [
+        "A) The worst-case asymptotic bound remains invariant under constant-factor scaling.",
+        "B) Structural invariants hold across all valid finite inputs in the domain.",
+        "C) Every decidable sub-case reduces to a strictly linear-time single-pass check.",
+        "D) Boundary conditions must be verified independently of average-case heuristics."
+      ],
+      "answer_key": "A,B,D",
+      "solution": "Statements A, B, and D follow directly from formal definitions; C is false in general because decidability does not imply linear-time complexity.",
+      "verified": true,
+      "verifier_status": "PASSED (demo-deterministic-solver)",
+      "reference_pyq_ids": [
+        "PYQ-2018-OS2",
+        "PYQ-2024-OS2"
+      ]
+    },
+    {
+      "chunk_id": "CHK-ALG-01",
+      "subject": "Algorithms",
+      "topic": "Graph Algorithms",
+      "subtopic": "Minimum Spanning Trees & Cut Property",
+      "question_type": "MSQ",
+      "marks": 2,
+      "question": "[Algorithms \u2014 Graph Algorithms] Consider a formal system governed by Minimum Spanning Trees & Cut Property. Which of the following statements are ALWAYS true under standard GATE CSE assumptions?",
+      "options": [
+        "A) The worst-case asymptotic bound remains invariant under constant-factor scaling.",
+        "B) Structural invariants hold across all valid finite inputs in the domain.",
+        "C) Every decidable sub-case reduces to a strictly linear-time single-pass check.",
+        "D) Boundary conditions must be verified independently of average-case heuristics."
+      ],
+      "answer_key": "A,B,D",
+      "solution": "Statements A, B, and D follow directly from formal definitions; C is false in general because decidability does not imply linear-time complexity.",
+      "verified": true,
+      "verifier_status": "PASSED (demo-deterministic-solver)",
+      "reference_pyq_ids": [
+        "PYQ-2017-ALG1",
+        "PYQ-2026-ALG1"
+      ]
+    },
+    {
+      "chunk_id": "CHK-CN-01",
+      "subject": "Computer Networks",
+      "topic": "Transport Layer",
+      "subtopic": "TCP Congestion Control (AIMD, Slow Start)",
+      "question_type": "MSQ",
+      "marks": 2,
+      "question": "[Computer Networks \u2014 Transport Layer] Consider a formal system governed by TCP Congestion Control (AIMD, Slow Start). Which of the following statements are ALWAYS true under standard GATE CSE assumptions?",
+      "options": [
+        "A) The worst-case asymptotic bound remains invariant under constant-factor scaling.",
+        "B) Structural invariants hold across all valid finite inputs in the domain.",
+        "C) Every decidable sub-case reduces to a strictly linear-time single-pass check.",
+        "D) Boundary conditions must be verified independently of average-case heuristics."
+      ],
+      "answer_key": "A,B,D",
+      "solution": "Statements A, B, and D follow directly from formal definitions; C is false in general because decidability does not imply linear-time complexity.",
+      "verified": true,
+      "verifier_status": "PASSED (demo-deterministic-solver)",
+      "reference_pyq_ids": [
+        "PYQ-2019-CN1",
+        "PYQ-2025-CN1"
+      ]
+    },
+    {
+      "chunk_id": "CHK-COA-01",
+      "subject": "Computer Organization",
+      "topic": "Pipelining & Cache",
+      "subtopic": "Data Hazards, Forwarding & Set-Associative Cache",
+      "question_type": "MSQ",
+      "marks": 2,
+      "question": "[Computer Organization \u2014 Pipelining & Cache] Consider a formal system governed by Data Hazards, Forwarding & Set-Associative Cache. Which of the following statements are ALWAYS true under standard GATE CSE assumptions?",
+      "options": [
+        "A) The worst-case asymptotic bound remains invariant under constant-factor scaling.",
+        "B) Structural invariants hold across all valid finite inputs in the domain.",
+        "C) Every decidable sub-case reduces to a strictly linear-time single-pass check.",
+        "D) Boundary conditions must be verified independently of average-case heuristics."
+      ],
+      "answer_key": "A,B,D",
+      "solution": "Statements A, B, and D follow directly from formal definitions; C is false in general because decidability does not imply linear-time complexity.",
+      "verified": true,
+      "verifier_status": "PASSED (demo-deterministic-solver)",
+      "reference_pyq_ids": [
+        "PYQ-2020-COA1",
+        "PYQ-2026-COA1"
+      ]
+    },
+    {
+      "chunk_id": "CHK-ALG-03",
+      "subject": "Algorithms",
+      "topic": "NP-Completeness",
+      "subtopic": "Polynomial-Time Reductions & 3-SAT",
+      "question_type": "MSQ",
+      "marks": 2,
+      "question": "[Algorithms \u2014 NP-Completeness] Consider a formal system governed by Polynomial-Time Reductions & 3-SAT. Which of the following statements are ALWAYS true under standard GATE CSE assumptions?",
+      "options": [
+        "A) The worst-case asymptotic bound remains invariant under constant-factor scaling.",
+        "B) Structural invariants hold across all valid finite inputs in the domain.",
+        "C) Every decidable sub-case reduces to a strictly linear-time single-pass check.",
+        "D) Boundary conditions must be verified independently of average-case heuristics."
+      ],
+      "answer_key": "A,B,D",
+      "solution": "Statements A, B, and D follow directly from formal definitions; C is false in general because decidability does not imply linear-time complexity.",
+      "verified": true,
+      "verifier_status": "PASSED (demo-deterministic-solver)",
+      "reference_pyq_ids": []
+    }
+  ],
+  "pipelineMetrics": {
+    "totalChunksAnalyzed": 16,
+    "highCentralityGaps": 12,
+    "criticalTierTopics": 6,
+    "verifiedQuestionsCount": 5,
+    "totalQuestionsGenerated": 5
+  }
+}
