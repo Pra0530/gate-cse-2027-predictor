@@ -3,9 +3,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  Award,
   BookOpen,
   BrainCircuit,
   Calculator,
+  Calendar,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -31,8 +33,14 @@ import {
   TopicPrediction,
   YEARS_AXIS,
 } from "../data/gateData";
+import {
+  SCHEDULE_DAYS,
+  ScheduleDay,
+  TOTAL_SCHEDULE_QUESTIONS,
+} from "../data/scheduleData";
+import LiveMockTest from "./LiveMockTest";
 
-type ActiveTab = "topics" | "questions" | "resources" | "architecture";
+type ActiveTab = "schedule" | "test" | "questions" | "topics" | "resources" | "architecture";
 
 interface BankQuestion {
   id: string;
@@ -78,7 +86,7 @@ function heatCellClass(val: number) {
   return "bg-slate-800/80 text-slate-500 border border-slate-700/60";
 }
 
-function QuestionCard({ q }: { q: BankQuestion }) {
+function QuestionCard({ q, indexNum }: { q: BankQuestion; indexNum?: number }) {
   const [selectedMcq, setSelectedMcq] = useState<string>("");
   const [selectedMsq, setSelectedMsq] = useState<string[]>([]);
   const [natInput, setNatInput] = useState<string>("");
@@ -132,6 +140,11 @@ function QuestionCard({ q }: { q: BankQuestion }) {
     <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 shadow-sm transition hover:border-slate-700">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
+          {indexNum !== undefined && (
+            <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs font-bold text-slate-200">
+              Q{indexNum}
+            </span>
+          )}
           <span
             className={`rounded-md border px-2.5 py-0.5 text-xs font-semibold ${formatBadgeColor(
               q.type
@@ -143,17 +156,17 @@ function QuestionCard({ q }: { q: BankQuestion }) {
             {q.marks} {q.marks === 1 ? "Mark" : "Marks"}
           </span>
           {q.year && (
-            <span className="rounded-md border border-slate-700 bg-slate-950 px-2 py-0.5 text-xs font-mono text-slate-300">
+            <span className="rounded-md border border-slate-700 bg-slate-950 px-2 py-0.5 font-mono text-xs text-slate-300">
               GATE {q.year}
             </span>
           )}
           <span
             className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
               q.category === "2027 Predicted Synthesis"
-                ? "bg-indigo-500/20 text-indigo-300 border border-indigo-500/30"
+                ? "border border-indigo-500/30 bg-indigo-500/20 text-indigo-300"
                 : q.category === "Most Repeated Model"
-                ? "bg-rose-500/15 text-rose-300 border border-rose-500/30"
-                : "bg-slate-800 text-slate-300 border border-slate-700"
+                ? "border border-rose-500/30 bg-rose-500/15 text-rose-300"
+                : "border border-slate-700 bg-slate-800 text-slate-300"
             }`}
           >
             {q.category}
@@ -415,20 +428,101 @@ function TopicRow({ topic }: { topic: TopicPrediction }) {
   );
 }
 
+const VALID_SUBJECTS: SubjectId[] = [
+  "aptitude",
+  "math",
+  "pds",
+  "algo",
+  "os",
+  "cn",
+  "coa",
+  "dbms",
+  "toc",
+  "digital",
+  "cd",
+];
+
 export default function GatePredictorApp() {
   const [selectedSubject, setSelectedSubject] = useState<SubjectId | "all">("algo");
-  const [activeTab, setActiveTab] = useState<ActiveTab>("questions");
+  const [activeTab, setActiveTab] = useState<ActiveTab>("schedule");
   const [onlyGaps, setOnlyGaps] = useState<boolean>(false);
   const [typeFilter, setTypeFilter] = useState<QuestionType | "ALL">("ALL");
   const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [visibleLimit, setVisibleLimit] = useState<number>(20);
+  const [batchRange, setBatchRange] = useState<{ start: number; end: number; day?: number } | null>(null);
+
+  const [completedDays, setCompletedDays] = useState<number[]>([]);
+  const [phaseFilter, setPhaseFilter] = useState<string>("ALL");
 
   const [subjectBank, setSubjectBank] = useState<BankQuestion[]>([]);
   const [bankLoading, setBankLoading] = useState<boolean>(false);
-  const [repeatedModels, setRepeatedModels] = useState<
-    Record<string, RepeatedModel[]>
-  >({});
+  const [repeatedModels, setRepeatedModels] = useState<Record<string, RepeatedModel[]>>({});
+
+  // Today ISO string in IST for schedule highlight (computed client-side after mount)
+  const [todayIso, setTodayIso] = useState<string>("2026-12-26");
+
+  // Load saved schedule progress & deep-link query params
+  useEffect(() => {
+    const now = new Date();
+    const ist = new Date(now.getTime() + 5.5 * 3600 * 1000);
+    setTodayIso(ist.toISOString().slice(0, 10));
+
+    try {
+      const saved = localStorage.getItem("gate2027_completed_days");
+      if (saved) setCompletedDays(JSON.parse(saved));
+    } catch {
+      // ignore storage errors
+    }
+
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get("tab") as ActiveTab | null;
+      const subj = params.get("subject");
+      const start = Number(params.get("start") || 0);
+      const end = Number(params.get("end") || 0);
+      const day = Number(params.get("day") || 0);
+
+      if (tab && ["schedule", "test", "questions", "topics", "resources", "architecture"].includes(tab)) {
+        setActiveTab(tab);
+      }
+      if (subj === "all" || (subj && VALID_SUBJECTS.includes(subj as SubjectId))) {
+        setSelectedSubject(subj as SubjectId | "all");
+      }
+      if (start > 0 && end >= start) {
+        setBatchRange({ start, end, day: day > 0 ? day : undefined });
+        setVisibleLimit(50);
+      }
+    }
+  }, []);
+
+  const toggleDayDone = (dayNum: number) => {
+    setCompletedDays((prev) => {
+      const next = prev.includes(dayNum)
+        ? prev.filter((d) => d !== dayNum)
+        : [...prev, dayNum];
+      try {
+        localStorage.setItem("gate2027_completed_days", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const openScheduleDay = (d: ScheduleDay) => {
+    if (d.isMockDay) {
+      setActiveTab("test");
+      return;
+    }
+    setSelectedSubject(d.subjectId);
+    setBatchRange({ start: d.questionStart, end: d.questionEnd, day: d.day });
+    setCategoryFilter("ALL");
+    setTypeFilter("ALL");
+    setSearchQuery("");
+    setVisibleLimit(50);
+    setActiveTab("questions");
+  };
 
   useEffect(() => {
     fetch("/data/repeated-models.json")
@@ -438,7 +532,6 @@ export default function GatePredictorApp() {
   }, []);
 
   useEffect(() => {
-    setVisibleLimit(20);
     if (selectedSubject === "all") {
       setSubjectBank([]);
       return;
@@ -493,8 +586,14 @@ export default function GatePredictorApp() {
   }, [selectedSubject, subjectBank]);
 
   const filteredQuestions = useMemo(() => {
+    const indexed = combinedQuestions.map((q, idx) => ({ q, indexNum: idx + 1 }));
+    const sliced = batchRange
+      ? indexed.filter(
+          (item) => item.indexNum >= batchRange.start && item.indexNum <= batchRange.end
+        )
+      : indexed;
     const qLower = searchQuery.trim().toLowerCase();
-    return combinedQuestions.filter((q) => {
+    return sliced.filter(({ q }) => {
       if (typeFilter !== "ALL" && q.type !== typeFilter) return false;
       if (categoryFilter !== "ALL" && q.category !== categoryFilter) return false;
       if (
@@ -506,7 +605,7 @@ export default function GatePredictorApp() {
       }
       return true;
     });
-  }, [combinedQuestions, typeFilter, categoryFilter, searchQuery]);
+  }, [combinedQuestions, batchRange, typeFilter, categoryFilter, searchQuery]);
 
   const currentRepeatedModels = useMemo(() => {
     if (selectedSubject === "all") return [];
@@ -523,6 +622,25 @@ export default function GatePredictorApp() {
     return map;
   }, []);
 
+  const completedQuestionCount = useMemo(() => {
+    return SCHEDULE_DAYS.filter((d) => completedDays.includes(d.day)).reduce(
+      (s, d) => s + d.questionCount,
+      0
+    );
+  }, [completedDays]);
+
+  const visibleScheduleDays = useMemo(() => {
+    if (phaseFilter === "ALL") return SCHEDULE_DAYS;
+    return SCHEDULE_DAYS.filter((d) => d.phase.startsWith(phaseFilter));
+  }, [phaseFilter]);
+
+  const todaySchedule = useMemo(() => {
+    return (
+      SCHEDULE_DAYS.find((d) => d.date === todayIso) ||
+      SCHEDULE_DAYS[0]
+    );
+  }, [todayIso]);
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
@@ -536,12 +654,20 @@ export default function GatePredictorApp() {
                 GATE CSE 2027 Predictor
               </h1>
               <p className="text-xs text-slate-400">
-                1,353 Questions (123/Subject) · 1995–2026 Calibrated Model (ROC-AUC 0.862 · P@30 96.7%)
+                43-Day Schedule · 1,353 Questions (123/Subject) · Live CBT Test · ROC-AUC 0.862 · P@30 96.7%
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab("test")}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500"
+            >
+              <Award className="h-3.5 w-3.5" />
+              Live Example Test
+            </button>
             <a
               href="https://www.tcsion.com/OnlineAssessment/ScientificCalculator/Calculator.html"
               target="_blank"
@@ -549,7 +675,7 @@ export default function GatePredictorApp() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-indigo-500/60 hover:text-white"
             >
               <Calculator className="h-3.5 w-3.5 text-amber-400" />
-              TCS iON Calculator
+              TCS iON Calc
             </a>
             <a
               href="https://github.com/Pra0530/gate-cse-2027-predictor"
@@ -577,7 +703,10 @@ export default function GatePredictorApp() {
             <div className="space-y-1">
               <button
                 type="button"
-                onClick={() => setSelectedSubject("all")}
+                onClick={() => {
+                  setSelectedSubject("all");
+                  setBatchRange(null);
+                }}
                 className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
                   selectedSubject === "all"
                     ? "bg-indigo-600 text-white"
@@ -597,7 +726,11 @@ export default function GatePredictorApp() {
                   <button
                     key={subj.id}
                     type="button"
-                    onClick={() => setSelectedSubject(subj.id)}
+                    onClick={() => {
+                      setSelectedSubject(subj.id);
+                      setBatchRange(null);
+                      if (activeTab === "schedule") setActiveTab("questions");
+                    }}
                     className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition ${
                       isActive
                         ? "bg-indigo-600 font-semibold text-white"
@@ -636,105 +769,28 @@ export default function GatePredictorApp() {
         </aside>
 
         <main className="space-y-5 lg:col-span-9">
-          {currentSubjectInfo ? (
-            <div className="rounded-xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 p-5">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-md bg-indigo-500/20 px-2.5 py-0.5 text-xs font-semibold text-indigo-300">
-                      ~{currentSubjectInfo.weightageMarks} Marks
-                    </span>
-                    <span className="text-xs text-slate-400">
-                      {currentSubjectInfo.questionCountRange}
-                    </span>
-                    <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">
-                      {combinedQuestions.length} Questions Loaded
-                    </span>
-                  </div>
-                  <h2 className="text-xl font-bold text-white">
-                    {currentSubjectInfo.name}
-                  </h2>
-                  <p className="max-w-3xl text-sm text-slate-300">
-                    {currentSubjectInfo.keyFocusNotes}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200">
-                <Flame className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                <span>
-                  <strong>2027 High-Yield Alert:</strong>{" "}
-                  {currentSubjectInfo.highYieldAlert}
-                </span>
-              </div>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 p-5">
-              <h2 className="text-xl font-bold text-white">
-                All GATE CSE 2027 Predictions Overview
-              </h2>
-              <p className="mt-1 text-sm text-slate-300">
-                Showing {TOPIC_PREDICTIONS.length} tracked concepts and{" "}
-                {PREDICTED_QUESTIONS.length} newly synthesized 2027 questions. Select any
-                subject on the left to load its **120+ Most Repeated & Predicted Questions**.
-              </p>
-            </div>
-          )}
-
-          {/* Top Repeated Models Strip for Selected Subject */}
-          {currentRepeatedModels.length > 0 && (
-            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-              <div className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-rose-300">
-                <Repeat className="h-3.5 w-3.5" />
-                Most Repeated Models in {currentSubjectInfo?.shortName} (1995–2026)
-              </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {currentRepeatedModels.slice(0, 6).map((m) => (
-                  <button
-                    key={m.topic}
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery(m.topic.split("(")[0].trim());
-                      setActiveTab("questions");
-                    }}
-                    className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-2 text-left text-xs transition hover:border-indigo-500/50"
-                  >
-                    <div className="min-w-0 pr-2">
-                      <div className="truncate font-semibold text-slate-200">
-                        {m.topic}
-                      </div>
-                      <div className="text-[11px] text-slate-400">
-                        {m.totalAppearances} PYQs · {m.yearsAppeared} yrs
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
-                      {m.predictedProb2027}%
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Navigation Tabs */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
             <div className="flex flex-wrap gap-2">
               {(
                 [
+                  { id: "schedule", label: "43-Day Schedule", icon: Calendar },
+                  { id: "test", label: "Live Example Test", icon: Award },
                   {
                     id: "questions",
                     label: `Questions Bank (${filteredQuestions.length})`,
                     icon: Sparkles,
                   },
-                  { id: "topics", label: "Predicted Topics & Heatmaps", icon: Target },
-                  { id: "resources", label: "GitHub & Mock Resources", icon: GitBranch },
-                  { id: "architecture", label: "4-Stage ML Pipeline", icon: Cpu },
+                  { id: "topics", label: "Topics & Heatmaps", icon: Target },
+                  { id: "resources", label: "GitHub & Mocks", icon: GitBranch },
+                  { id: "architecture", label: "ML Pipeline", icon: Cpu },
                 ] as const
               ).map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
                   type="button"
                   onClick={() => setActiveTab(id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                     activeTab === id
                       ? "bg-indigo-600 text-white"
                       : "border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800"
@@ -759,9 +815,233 @@ export default function GatePredictorApp() {
             )}
           </div>
 
+          {/* TAB: 43-DAY SCHEDULE */}
+          {activeTab === "schedule" && (
+            <div className="space-y-5">
+              {/* Today's Highlight Card */}
+              <div className="rounded-xl border border-indigo-500/40 bg-gradient-to-br from-indigo-950/60 via-slate-900 to-slate-900 p-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                      <Flame className="h-3 w-3" />
+                      Today&apos;s Focus · Day {todaySchedule.day}/43 ({todaySchedule.label})
+                    </div>
+                    <h2 className="text-xl font-bold text-white">
+                      {todaySchedule.subjectName}
+                      {!todaySchedule.isMockDay && (
+                        <span className="ml-2 font-mono text-sm font-semibold text-indigo-300">
+                          Q{todaySchedule.questionStart}–Q{todaySchedule.questionEnd} ({todaySchedule.questionCount} Qs)
+                        </span>
+                      )}
+                    </h2>
+                    <p className="max-w-2xl text-sm text-slate-300">
+                      {todaySchedule.focusNote}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openScheduleDay(todaySchedule)}
+                      className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500"
+                    >
+                      {todaySchedule.isMockDay
+                        ? "Start Live Test"
+                        : `Solve Q${todaySchedule.questionStart}–Q${todaySchedule.questionEnd}`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("test")}
+                      className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
+                    >
+                      Take Live Example Test
+                    </button>
+                  </div>
+                </div>
+
+                {/* Overall Progress Bar */}
+                <div className="mt-4 rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+                  <div className="mb-1.5 flex flex-wrap justify-between text-xs text-slate-300">
+                    <span>
+                      Progress: <strong>{completedDays.length} / 43 Days</strong> completed
+                    </span>
+                    <span>
+                      <strong>{completedQuestionCount} / {TOTAL_SCHEDULE_QUESTIONS}</strong> questions mastered
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all"
+                      style={{ width: `${(completedDays.length / 43) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Phase Filter */}
+              <div className="flex flex-wrap items-center gap-2">
+                {(["ALL", "Phase 1", "Phase 2", "Phase 3", "Phase 4"] as const).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setPhaseFilter(p)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      phaseFilter === p
+                        ? "bg-slate-100 text-slate-950"
+                        : "border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800"
+                    }`}
+                  >
+                    {p === "ALL" ? "All 43 Days (1,353 Qs)" : p}
+                  </button>
+                ))}
+              </div>
+
+              {/* Schedule Grid */}
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {visibleScheduleDays.map((d) => {
+                  const isDone = completedDays.includes(d.day);
+                  const isToday = d.day === todaySchedule.day;
+                  return (
+                    <div
+                      key={d.day}
+                      className={`flex flex-col justify-between rounded-xl border p-4 transition ${
+                        isDone
+                          ? "border-emerald-500/40 bg-emerald-950/20"
+                          : isToday
+                          ? "border-indigo-500/60 bg-slate-900"
+                          : "border-slate-800 bg-slate-900/60 hover:border-slate-700"
+                      }`}
+                    >
+                      <div>
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={isDone}
+                              onChange={() => toggleDayDone(d.day)}
+                              aria-label={`Mark Day ${d.day} done`}
+                              className="h-4 w-4 cursor-pointer rounded border-slate-600 bg-slate-950 text-emerald-500"
+                            />
+                            <span className="font-mono text-xs font-bold text-indigo-300">
+                              Day {d.day} · {d.label}
+                            </span>
+                            {isToday && (
+                              <span className="rounded bg-indigo-500/25 px-1.5 py-0.5 text-[10px] font-bold text-indigo-200">
+                                TODAY
+                              </span>
+                            )}
+                          </div>
+                          <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+                            {d.isMockDay
+                              ? "Mock / Rev"
+                              : `Q${d.questionStart}–Q${d.questionEnd}`}
+                          </span>
+                        </div>
+
+                        <h3
+                          className={`text-sm font-bold ${
+                            isDone ? "text-emerald-200 line-through" : "text-white"
+                          }`}
+                        >
+                          {d.subjectName}
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                          {d.focusNote}
+                        </p>
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between border-t border-slate-800/80 pt-2.5 text-[11px]">
+                        <span className="text-slate-500">{d.phase.split(":")[0]}</span>
+                        <button
+                          type="button"
+                          onClick={() => openScheduleDay(d)}
+                          className="font-semibold text-indigo-400 hover:text-indigo-300 hover:underline"
+                        >
+                          {d.isMockDay ? "Open Live Test →" : `Open ${d.questionCount} Qs →`}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* TAB: LIVE EXAMPLE TEST */}
+          {activeTab === "test" && <LiveMockTest />}
+
+          {/* TAB: QUESTIONS BANK */}
           {activeTab === "questions" && (
             <div className="space-y-4">
-              {/* Filter Bar */}
+              {currentSubjectInfo && (
+                <div className="rounded-xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-lg font-bold text-white">
+                        {currentSubjectInfo.name}
+                      </h2>
+                      <p className="text-xs text-slate-300">
+                        {currentSubjectInfo.keyFocusNotes}
+                      </p>
+                    </div>
+                    <span className="rounded-md bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+                      {combinedQuestions.length} Questions Loaded
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {batchRange && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-4 py-2.5 text-xs text-indigo-200">
+                  <span>
+                    Showing{" "}
+                    <strong>
+                      {batchRange.day ? `Day ${batchRange.day} Batch: ` : ""}
+                      Q{batchRange.start}–Q{batchRange.end}
+                    </strong>{" "}
+                    ({filteredQuestions.length} questions)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setBatchRange(null)}
+                    className="rounded border border-indigo-400/50 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-950"
+                  >
+                    Show All {combinedQuestions.length} Qs
+                  </button>
+                </div>
+              )}
+
+              {currentRepeatedModels.length > 0 && !batchRange && (
+                <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+                  <div className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-rose-300">
+                    <Repeat className="h-3.5 w-3.5" />
+                    Most Repeated Models in {currentSubjectInfo?.shortName} (1995–2026)
+                  </div>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {currentRepeatedModels.slice(0, 6).map((m) => (
+                      <button
+                        key={m.topic}
+                        type="button"
+                        onClick={() => setSearchQuery(m.topic.split("(")[0].trim())}
+                        className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-2 text-left text-xs transition hover:border-indigo-500/50"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <div className="truncate font-semibold text-slate-200">
+                            {m.topic}
+                          </div>
+                          <div className="text-[11px] text-slate-400">
+                            {m.totalAppearances} PYQs · {m.yearsAppeared} yrs
+                          </div>
+                        </div>
+                        <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
+                          {m.predictedProb2027}%
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/50 p-3">
                 <div className="relative min-w-[200px] flex-1">
                   <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" />
@@ -814,8 +1094,8 @@ export default function GatePredictorApp() {
                 </div>
               ) : (
                 <>
-                  {filteredQuestions.slice(0, visibleLimit).map((q) => (
-                    <QuestionCard key={q.id} q={q} />
+                  {filteredQuestions.slice(0, visibleLimit).map(({ q, indexNum }) => (
+                    <QuestionCard key={q.id} q={q} indexNum={indexNum} />
                   ))}
                   {visibleLimit < filteredQuestions.length && (
                     <div className="pt-2 text-center">
@@ -833,6 +1113,7 @@ export default function GatePredictorApp() {
             </div>
           )}
 
+          {/* TAB: TOPICS & HEATMAPS */}
           {activeTab === "topics" && (
             <div className="space-y-3">
               {filteredTopics.length === 0 ? (
@@ -845,6 +1126,7 @@ export default function GatePredictorApp() {
             </div>
           )}
 
+          {/* TAB: RESOURCES */}
           {activeTab === "resources" && (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {GITHUB_RESOURCES.map((res) => (
@@ -884,6 +1166,7 @@ export default function GatePredictorApp() {
             </div>
           )}
 
+          {/* TAB: ML PIPELINE */}
           {activeTab === "architecture" && (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
@@ -924,11 +1207,12 @@ export default function GatePredictorApp() {
               <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
                 <div className="mb-2 flex items-center gap-2 text-sm font-bold text-amber-300">
                   <Cpu className="h-4 w-4" />
-                  Run Full Pipeline in Colab GPU
+                  Daily Email Automation
                 </div>
                 <p className="text-xs leading-relaxed text-slate-300">
-                  Open <code>ml_pipeline/GATE_2027_Colab_Pipeline.ipynb</code> in Google
-                  Colab (T4/A100) or run <code>python ml_pipeline/stage4_backtest.py</code>.
+                  Configured via <code>.github/workflows/daily_schedule_email.yml</code> (8:00 AM
+                  IST) and Antigravity Scheduled Automation to send Neha her daily batch &amp;
+                  live test links automatically.
                 </p>
               </div>
             </div>

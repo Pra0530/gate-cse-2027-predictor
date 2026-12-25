@@ -1,0 +1,87 @@
+name: Daily GATE 2027 Schedule Email to Neha
+
+on:
+  schedule:
+    # 08:00 AM IST (02:30 UTC) every day until GATE 2027
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  send-daily-schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Send today's schedule link via Gmail SMTP
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL || 'nehareddypeduthala@gmail.com' }}
+          APP_URL: ${{ secrets.APP_URL || 'https://gate-cse-2027-predictor.vercel.app' }}
+        run: |
+          if [ -z "$GMAIL_USER" ] || [ -z "$GMAIL_APP_PASSWORD" ]; then
+            echo "GMAIL_USER or GMAIL_APP_PASSWORD secret not set yet — skipping email send."
+            exit 0
+          fi
+          python3 - << 'EOF'
+          import datetime, os, smtplib
+          from email.mime.text import MIMEText
+
+          subjects = [
+              ("algo", "Algorithms (Graphs first!)"),
+              ("os", "Operating Systems"),
+              ("cn", "Computer Networks"),
+              ("dbms", "Databases (DBMS)"),
+              ("math", "Engineering & Discrete Math"),
+              ("coa", "COA"),
+              ("toc", "Theory of Computation"),
+              ("pds", "C & Data Structures"),
+              ("digital", "Digital Logic"),
+              ("cd", "Compiler Design"),
+              ("aptitude", "General Aptitude"),
+          ]
+
+          start = datetime.date(2026, 12, 26)
+          today = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).date()
+          day_num = (today - start).days + 1
+          app_url = os.environ["APP_URL"].rstrip("/")
+
+          if day_num < 1 or day_num > 43:
+              print(f"Outside 43-day sprint window (day={day_num}); skipping.")
+              raise SystemExit(0)
+
+          if day_num <= 33:
+              phase = (day_num - 1) // 11 + 1
+              sid, sname = subjects[(day_num - 1) % 11]
+              q_start = (phase - 1) * 41 + 1
+              q_end = phase * 41
+              body = (
+                  f"Hi Neha,\n\n"
+                  f"Day {day_num}/43 of the GATE CSE 2027 Predictor Sprint ({today}):\n"
+                  f"- Subject: {sname}\n"
+                  f"- Phase {phase} Target: Questions Q{q_start}–Q{q_end} (41 questions)\n\n"
+                  f"Open today's exact question batch:\n{app_url}/?tab=questions&subject={sid}&start={q_start}&end={q_end}\n\n"
+                  f"Open Full 43-Day Schedule:\n{app_url}/?tab=schedule\n\n"
+                  f"Take a Live Timed Example Test:\n{app_url}/?tab=test\n\n"
+                  f"All the best!"
+              )
+          else:
+              body = (
+                  f"Hi Neha,\n\n"
+                  f"Day {day_num}/43 — Final Mock & Revision Phase ({today})!\n\n"
+                  f"Take today's Live Timed CBT Test:\n{app_url}/?tab=test\n\n"
+                  f"View the 43-Day Schedule:\n{app_url}/?tab=schedule\n\n"
+                  f"All the best!"
+              )
+
+          msg = MIMEText(body)
+          msg["Subject"] = f"GATE CSE 2027 — Day {day_num}/43 Study Schedule & Live Test"
+          msg["From"] = os.environ["GMAIL_USER"]
+          msg["To"] = os.environ["RECIPIENT_EMAIL"]
+
+          with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+              server.login(os.environ["GMAIL_USER"], os.environ["GMAIL_APP_PASSWORD"])
+              server.send_message(msg)
+          print(f"Sent Day {day_num} email to {os.environ['RECIPIENT_EMAIL']}")
+          EOF
