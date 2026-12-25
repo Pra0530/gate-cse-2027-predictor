@@ -824,11 +824,14 @@ export default function GatePredictorApp() {
         mergedDays,
         todayIso
       );
-      const streakLabel = Math.max(currentStreak, bestStreak);
+      const streakMsg =
+        currentStreak > 0
+          ? `${currentStreak}d fire streak 🔥`
+          : `Best streak: ${bestStreak}d 🔥`;
       const baseReaction = createDoraemonReaction(true, topicName);
       setReaction({
         ...baseReaction,
-        message: `Day ${newlyCompleted.join(", ")} complete! Auto-ticked ✅ · ${streakLabel}d streak 🔥 — Nobita ran closer to Doraemon!`,
+        message: `Day ${newlyCompleted.join(", ")} complete! Auto-ticked ✅ · ${streakMsg} — Nobita ran closer to Doraemon!`,
       });
       void pushProgress({
         mode: "merge",
