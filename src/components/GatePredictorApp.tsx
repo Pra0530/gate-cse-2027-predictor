@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Award,
@@ -10,6 +10,8 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Cloud,
+  CloudOff,
   Cpu,
   Droplets,
   ExternalLink,
@@ -18,6 +20,7 @@ import {
   Heart,
   Layers,
   Lightbulb,
+  RefreshCw,
   Repeat,
   Search,
   Sparkles,
@@ -609,6 +612,12 @@ export default function GatePredictorApp() {
   const [phaseFilter, setPhaseFilter] = useState<string>("ALL");
 
   const [solvedCount, setSolvedCount] = useState<number>(0);
+  const [syncStatus, setSyncStatus] = useState<
+    "checking" | "synced" | "saving" | "local" | "error"
+  >("checking");
+  const cloudEnabledRef = useRef<boolean>(false);
+  const completedDaysRef = useRef<number[]>([]);
+  const solvedCountRef = useRef<number>(0);
   const [reaction, setReaction] = useState<DoraemonReaction | null>(null);
   const [showBreakModal, setShowBreakModal] = useState<boolean>(false);
   const [waterSeconds, setWaterSeconds] = useState<number>(30 * 60);
@@ -632,20 +641,73 @@ export default function GatePredictorApp() {
     return () => clearInterval(id);
   }, []);
 
+  const pushProgress = async (payload: {
+    mode: "merge" | "replace";
+    completedDays?: number[];
+    solvedCount?: number;
+  }) => {
+    if (!cloudEnabledRef.current) return;
+    setSyncStatus("saving");
+    try {
+      const res = await fetch("/api/progress", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        setSyncStatus("error");
+        return;
+      }
+      const data = await res.json();
+      if (!data.configured) {
+        cloudEnabledRef.current = false;
+        setSyncStatus("local");
+        return;
+      }
+      if (Array.isArray(data.completedDays)) {
+        completedDaysRef.current = data.completedDays;
+        setCompletedDays(data.completedDays);
+        try {
+          localStorage.setItem(
+            "gate2027_completed_days",
+            JSON.stringify(data.completedDays),
+          );
+        } catch {
+          // ignore
+        }
+      }
+      if (typeof data.solvedCount === "number") {
+        solvedCountRef.current = data.solvedCount;
+        setSolvedCount(data.solvedCount);
+        try {
+          localStorage.setItem(
+            "gate2027_solved_count",
+            String(data.solvedCount),
+          );
+        } catch {
+          // ignore
+        }
+      }
+      setSyncStatus("synced");
+    } catch {
+      setSyncStatus("error");
+    }
+  };
+
   const handleQuestionSolved = (isCorrect: boolean, topicName: string) => {
     setReaction(createDoraemonReaction(isCorrect, topicName));
-    setSolvedCount((prev) => {
-      const next = prev + 1;
-      try {
-        localStorage.setItem("gate2027_solved_count", String(next));
-      } catch {
-        // ignore
-      }
-      if (next % 10 === 0) {
-        setTimeout(() => setShowBreakModal(true), 1800);
-      }
-      return next;
-    });
+    const next = solvedCountRef.current + 1;
+    solvedCountRef.current = next;
+    setSolvedCount(next);
+    try {
+      localStorage.setItem("gate2027_solved_count", String(next));
+    } catch {
+      // ignore
+    }
+    if (next % 10 === 0) {
+      setTimeout(() => setShowBreakModal(true), 1800);
+    }
+    void pushProgress({ mode: "merge", solvedCount: next });
   };
 
   const resetWaterTimer = () => {
@@ -658,14 +720,85 @@ export default function GatePredictorApp() {
     const ist = new Date(now.getTime() + 5.5 * 3600 * 1000);
     setTodayIso(ist.toISOString().slice(0, 10));
 
+    let localDays: number[] = [];
+    let localSolved = 0;
     try {
       const saved = localStorage.getItem("gate2027_completed_days");
-      if (saved) setCompletedDays(JSON.parse(saved));
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          localDays = parsed.filter(
+            (n): n is number =>
+              typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= 43,
+          );
+          completedDaysRef.current = localDays;
+          setCompletedDays(localDays);
+        }
+      }
       const savedSolved = Number(localStorage.getItem("gate2027_solved_count") || 0);
-      if (!Number.isNaN(savedSolved) && savedSolved > 0) setSolvedCount(savedSolved);
+      if (!Number.isNaN(savedSolved) && savedSolved > 0) {
+        localSolved = Math.floor(savedSolved);
+        solvedCountRef.current = localSolved;
+        setSolvedCount(localSolved);
+      }
     } catch {
       // ignore
     }
+
+    let cancelled = false;
+    fetch("/api/progress", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("sync_failed"))))
+      .then((data) => {
+        if (cancelled) return;
+        if (!data || data.configured !== true) {
+          cloudEnabledRef.current = false;
+          setSyncStatus("local");
+          return;
+        }
+        cloudEnabledRef.current = true;
+        const remoteDays: number[] = Array.isArray(data.completedDays)
+          ? data.completedDays
+          : [];
+        const remoteSolved: number =
+          typeof data.solvedCount === "number" ? data.solvedCount : 0;
+
+        const mergedDays = Array.from(
+          new Set([...remoteDays, ...localDays]),
+        ).sort((a, b) => a - b);
+        const mergedSolved = Math.max(remoteSolved, localSolved);
+
+        completedDaysRef.current = mergedDays;
+        solvedCountRef.current = mergedSolved;
+        setCompletedDays(mergedDays);
+        setSolvedCount(mergedSolved);
+
+        try {
+          localStorage.setItem(
+            "gate2027_completed_days",
+            JSON.stringify(mergedDays),
+          );
+          localStorage.setItem("gate2027_solved_count", String(mergedSolved));
+        } catch {
+          // ignore
+        }
+
+        const localAhead =
+          mergedDays.length > remoteDays.length || mergedSolved > remoteSolved;
+        if (localAhead) {
+          void pushProgress({
+            mode: "merge",
+            completedDays: mergedDays,
+            solvedCount: mergedSolved,
+          });
+        } else {
+          setSyncStatus("synced");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSyncStatus("error");
+        }
+      });
 
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -686,20 +819,25 @@ export default function GatePredictorApp() {
         setVisibleLimit(50);
       }
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const toggleDayDone = (dayNum: number) => {
-    setCompletedDays((prev) => {
-      const next = prev.includes(dayNum)
-        ? prev.filter((d) => d !== dayNum)
-        : [...prev, dayNum];
-      try {
-        localStorage.setItem("gate2027_completed_days", JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    const prev = completedDaysRef.current;
+    const next = prev.includes(dayNum)
+      ? prev.filter((d) => d !== dayNum)
+      : [...prev, dayNum].sort((a, b) => a - b);
+    completedDaysRef.current = next;
+    setCompletedDays(next);
+    try {
+      localStorage.setItem("gate2027_completed_days", JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+    void pushProgress({ mode: "replace", completedDays: next });
   };
 
   const openScheduleDay = (d: ScheduleDay) => {
@@ -1105,9 +1243,31 @@ export default function GatePredictorApp() {
 
                 {/* Rainbow Pastel Progress Bar */}
                 <div className="mt-5 rounded-2xl border-2 border-white bg-white/80 p-3.5 shadow-sm">
-                  <div className="mb-1.5 flex flex-wrap justify-between text-xs font-bold text-slate-700">
-                    <span>
-                      Progress: <strong className="text-sky-600">{completedDays.length} / 43 Days</strong> completed
+                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-700">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span>
+                        Progress: <strong className="text-sky-600">{completedDays.length} / 43 Days</strong> completed
+                      </span>
+                      {syncStatus === "synced" && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                          <Cloud className="h-3 w-3" /> Cloud synced
+                        </span>
+                      )}
+                      {syncStatus === "saving" && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-700">
+                          <RefreshCw className="h-3 w-3 animate-spin" /> Syncing…
+                        </span>
+                      )}
+                      {syncStatus === "local" && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-500">
+                          <CloudOff className="h-3 w-3" /> Local only
+                        </span>
+                      )}
+                      {syncStatus === "error" && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                          <CloudOff className="h-3 w-3" /> Sync offline
+                        </span>
+                      )}
                     </span>
                     <span>
                       <strong className="text-emerald-600">{completedQuestionCount} / {TOTAL_SCHEDULE_QUESTIONS}</strong> questions mastered
