@@ -39,7 +39,9 @@ import {
   YEARS_AXIS,
 } from "../data/gateData";
 import {
+  DAILY_3HR_ROUTINE,
   SCHEDULE_DAYS,
+  SUBJECT_CORE_COUNTS,
   ScheduleDay,
   TOTAL_SCHEDULE_QUESTIONS,
 } from "../data/scheduleData";
@@ -987,7 +989,7 @@ export default function GatePredictorApp() {
                 Neha&apos;s GATE 2027 Study Garden
               </h1>
               <p className="text-[11px] font-bold text-sky-600">
-                43-Day Cozy Sprint · 1,353 Questions · Shinchan Breaks &amp; Doraemon Cheers
+                Strict 3-Hr/Day Core Plan · {TOTAL_SCHEDULE_QUESTIONS} High-Yield Qs · Zero Low-Weightage Noise
               </p>
             </div>
           </div>
@@ -1051,7 +1053,7 @@ export default function GatePredictorApp() {
                 11 Subjects
               </span>
               <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                123 Qs each
+                {TOTAL_SCHEDULE_QUESTIONS} core Qs
               </span>
             </div>
 
@@ -1129,7 +1131,7 @@ export default function GatePredictorApp() {
                             : "bg-slate-100 text-slate-500"
                         }`}
                       >
-                        {subj.weightageMarks}M
+                        {SUBJECT_CORE_COUNTS[subj.id]}Q · {subj.weightageMarks}M
                       </span>
                     </div>
                   </button>
@@ -1284,6 +1286,44 @@ export default function GatePredictorApp() {
                 </div>
               </div>
 
+              {/* Daily 3-Hour Routine Guide */}
+              <div className="cute-card rounded-3xl p-4 sm:p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700">
+                      ≤ 3 Hours / Day
+                    </span>
+                    <h3 className="font-display text-base font-bold text-slate-800">
+                      Neha&apos;s Daily 3-Hour Routine Guide (Zero Burnout)
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-500">
+                    Low-weightage noise removed · 100% real MSQ/NAT + core MCQs
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  {DAILY_3HR_ROUTINE.map((blk) => (
+                    <div
+                      key={blk.slot}
+                      className="rounded-2xl border border-sky-100 bg-white/90 p-3 text-xs shadow-sm"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-[10px] font-extrabold text-sky-600">
+                          {blk.slot}
+                        </span>
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                          {blk.duration}
+                        </span>
+                      </div>
+                      <div className="mt-1 font-bold text-slate-800">{blk.title}</div>
+                      <p className="mt-0.5 text-[11px] font-semibold leading-snug text-slate-500">
+                        {blk.desc}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               {/* Phase Filter Pills */}
               <div className="flex flex-wrap items-center gap-2">
                 {(["ALL", "Phase 1", "Phase 2", "Phase 3", "Phase 4"] as const).map((p) => (
@@ -1297,7 +1337,7 @@ export default function GatePredictorApp() {
                         : "border-white bg-white/80 text-slate-600 hover:bg-white"
                     }`}
                   >
-                    {p === "ALL" ? "All 43 Days (1,353 Qs)" : p}
+                    {p === "ALL" ? `All 43 Days (${TOTAL_SCHEDULE_QUESTIONS} Core Qs)` : p}
                   </button>
                 ))}
               </div>
@@ -1357,8 +1397,11 @@ export default function GatePredictorApp() {
                       </div>
 
                       <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px]">
-                        <span className="font-bold text-slate-400">
-                          {d.phase.split(":")[0]}
+                        <span className="inline-flex items-center gap-1.5 font-bold text-slate-500">
+                          <span>{d.phase.split(":")[0]}</span>
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700">
+                            {d.estimatedTime}
+                          </span>
                         </span>
                         <button
                           type="button"

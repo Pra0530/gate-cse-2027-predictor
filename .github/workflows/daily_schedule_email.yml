@@ -29,8 +29,8 @@ jobs:
           from email.mime.text import MIMEText
 
           subjects = [
-              "algo", "os", "cn", "dbms", "math",
-              "coa", "toc", "pds", "digital", "cd", "aptitude",
+              ("algo", 25), ("os", 25), ("cn", 20), ("dbms", 20), ("math", 30),
+              ("coa", 20), ("toc", 20), ("pds", 25), ("digital", 20), ("cd", 10), ("aptitude", 25),
           ]
 
           start = datetime.date(2026, 12, 26)
@@ -44,9 +44,9 @@ jobs:
 
           if day_num <= 33:
               phase = (day_num - 1) // 11 + 1
-              sid = subjects[(day_num - 1) % 11]
-              q_start = (phase - 1) * 41 + 1
-              q_end = phase * 41
+              sid, chunk = subjects[(day_num - 1) % 11]
+              q_start = (phase - 1) * chunk + 1
+              q_end = phase * chunk
               body = f"{app_url}/?tab=questions&subject={sid}&start={q_start}&end={q_end}"
           else:
               body = f"{app_url}/?tab=test"
