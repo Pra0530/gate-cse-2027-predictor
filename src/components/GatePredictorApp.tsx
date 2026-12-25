@@ -952,44 +952,31 @@ export default function GatePredictorApp() {
           ? data.solvedQuestionIds
           : [];
 
-        const mergedDays = Array.from(
-          new Set([...remoteDays, ...localDays]),
-        ).sort((a, b) => a - b);
-        const mergedSolved = Math.max(remoteSolved, localSolved);
-        const mergedIds = Array.from(new Set([...remoteIds, ...localIds]));
+        // Cloud (Upstash Redis) is the authoritative source of truth on load
+        // so server resets / unticks overwrite stale localStorage across devices.
+        const nextDays = Array.from(new Set(remoteDays)).sort((a, b) => a - b);
+        const nextSolved = Math.max(0, remoteSolved);
+        const nextIds = Array.from(new Set(remoteIds));
 
-        completedDaysRef.current = mergedDays;
-        solvedCountRef.current = mergedSolved;
-        solvedIdsRef.current = mergedIds;
-        setCompletedDays(mergedDays);
-        setSolvedCount(mergedSolved);
-        setSolvedQuestionIds(mergedIds);
+        completedDaysRef.current = nextDays;
+        solvedCountRef.current = nextSolved;
+        solvedIdsRef.current = nextIds;
+        setCompletedDays(nextDays);
+        setSolvedCount(nextSolved);
+        setSolvedQuestionIds(nextIds);
 
         try {
           localStorage.setItem(
             "gate2027_completed_days",
-            JSON.stringify(mergedDays),
+            JSON.stringify(nextDays),
           );
-          localStorage.setItem("gate2027_solved_count", String(mergedSolved));
-          localStorage.setItem("gate2027_solved_ids", JSON.stringify(mergedIds));
+          localStorage.setItem("gate2027_solved_count", String(nextSolved));
+          localStorage.setItem("gate2027_solved_ids", JSON.stringify(nextIds));
         } catch {
           // ignore
         }
 
-        const localAhead =
-          mergedDays.length > remoteDays.length ||
-          mergedSolved > remoteSolved ||
-          mergedIds.length > remoteIds.length;
-        if (localAhead) {
-          void pushProgress({
-            mode: "merge",
-            completedDays: mergedDays,
-            solvedCount: mergedSolved,
-            solvedQuestionIds: mergedIds,
-          });
-        } else {
-          setSyncStatus("synced");
-        }
+        setSyncStatus("synced");
       })
       .catch(() => {
         if (!cancelled) {
