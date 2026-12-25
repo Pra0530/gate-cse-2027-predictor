@@ -49,6 +49,7 @@ import {
   YOUTUBE_RESOURCES,
   YouTubeType,
 } from "../data/youtubeResources";
+import { YOUTUBE_MASTER_QUESTIONS } from "../data/youtubeQuestions";
 import LiveMockTest from "./LiveMockTest";
 import { cleanQuestionText } from "../utils/formatQuestion";
 import { getConceptHint } from "../utils/conceptHints";
@@ -224,8 +225,10 @@ function QuestionCard({
             className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
               q.category === "2027 Predicted Synthesis"
                 ? "border-pink-200 bg-pink-100 text-pink-700"
+                : q.category === "YouTube Master Q"
+                ? "border-rose-300 bg-rose-100 text-rose-800"
                 : q.category === "Most Repeated Model"
-                ? "border-rose-200 bg-rose-100 text-rose-700"
+                ? "border-orange-200 bg-orange-100 text-orange-700"
                 : "border-amber-200 bg-amber-50 text-amber-800"
             }`}
           >
@@ -1081,7 +1084,25 @@ export default function GatePredictorApp() {
       pyqPatternBasis: q.pyqPatternBasis,
     }));
 
-    return [...synthesized, ...subjectBank];
+    const ytMaster: BankQuestion[] = YOUTUBE_MASTER_QUESTIONS.filter(
+      (q) => selectedSubject === "all" || q.subjectId === selectedSubject
+    ).map((q) => ({
+      id: q.id,
+      subjectId: q.subjectId,
+      topicName: q.topicName,
+      type: q.type,
+      marks: q.marks,
+      confidence: q.confidence,
+      category: "YouTube Master Q",
+      question: q.question,
+      options: q.options || null,
+      correctAnswer: q.correctAnswer,
+      explanation: q.explanation,
+      sourceUrl: q.sourceUrl,
+      verifiedBy: `${q.sourceCreator} (Programmatically Verified)`,
+    }));
+
+    return [...synthesized, ...subjectBank, ...ytMaster];
   }, [selectedSubject, subjectBank]);
 
   const filteredQuestions = useMemo(() => {
@@ -1782,15 +1803,37 @@ export default function GatePredictorApp() {
 
                 <select
                   value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setCategoryFilter(val);
+                    if (val === "YouTube Master Q") setBatchRange(null);
+                  }}
                   className="rounded-full border-2 border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 focus:border-sky-400 focus:outline-none"
                 >
                   <option value="ALL">All Categories</option>
+                  <option value="YouTube Master Q">YouTube Master Q (33 Verified)</option>
                   <option value="2027 Predicted Synthesis">2027 Predicted Synthesis</option>
                   <option value="Most Repeated Model">Most Repeated Model</option>
                   <option value="High-Yield PYQ Twin">High-Yield PYQ Twin</option>
                   <option value="Classic PYQ Model">Classic PYQ Model</option>
                 </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBatchRange(null);
+                    setCategoryFilter((c) =>
+                      c === "YouTube Master Q" ? "ALL" : "YouTube Master Q"
+                    );
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1 text-xs font-extrabold transition ${
+                    categoryFilter === "YouTube Master Q"
+                      ? "border-rose-400 bg-rose-500 text-white shadow-sm"
+                      : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                  }`}
+                >
+                  <PlayCircle className="h-3.5 w-3.5" />
+                  YT Master Qs
+                </button>
 
                 <div className="flex items-center gap-1">
                   {(["ALL", "MCQ", "MSQ", "NAT"] as const).map((t) => (
