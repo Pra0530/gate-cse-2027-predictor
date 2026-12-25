@@ -1022,21 +1022,6 @@ export default function GatePredictorApp() {
     };
   }, []);
 
-  const toggleDayDone = (dayNum: number) => {
-    const prev = completedDaysRef.current;
-    const next = prev.includes(dayNum)
-      ? prev.filter((d) => d !== dayNum)
-      : [...prev, dayNum].sort((a, b) => a - b);
-    completedDaysRef.current = next;
-    setCompletedDays(next);
-    try {
-      localStorage.setItem("gate2027_completed_days", JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-    void pushProgress({ mode: "replace", completedDays: next });
-  };
-
   const openScheduleDay = (d: ScheduleDay) => {
     if (d.isMockDay) {
       setActiveTab("test");
@@ -1617,13 +1602,27 @@ export default function GatePredictorApp() {
                       <div>
                         <div className="mb-2 flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={isDone}
-                              onChange={() => toggleDayDone(d.day)}
-                              aria-label={`Mark Day ${d.day} done`}
-                              className="h-4 w-4 cursor-pointer rounded border-emerald-300 text-emerald-500 accent-emerald-500"
-                            />
+                            <span
+                              title={
+                                isDone
+                                  ? `Day ${d.day} completed!`
+                                  : d.isMockDay
+                                    ? "Auto-ticks automatically when you submit the Live Test"
+                                    : `Auto-ticks automatically after solving all ${d.questionCount} questions`
+                              }
+                              aria-label={
+                                isDone
+                                  ? `Day ${d.day} completed`
+                                  : `Day ${d.day} locked until solved`
+                              }
+                              className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 ${
+                                isDone
+                                  ? "border-emerald-500 bg-emerald-500 text-white"
+                                  : "border-slate-300 bg-slate-50"
+                              }`}
+                            >
+                              {isDone && <CheckCircle2 className="h-3 w-3" />}
+                            </span>
                             <span className="font-mono text-xs font-extrabold text-sky-700">
                               Day {d.day} · {d.label}
                             </span>
