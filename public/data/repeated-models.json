@@ -1,0 +1,1180 @@
+{
+  "coa": [
+    {
+      "topic": "Cache Memory (Direct, Associative, Set-Associative)",
+      "totalAppearances": 63,
+      "yearsAppeared": 27,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    },
+    {
+      "topic": "Instruction Formats",
+      "totalAppearances": 53,
+      "yearsAppeared": 26,
+      "recentYears": [
+        2018,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 93
+    },
+    {
+      "topic": "Pipeline Hazards (Structural, Data, Control)",
+      "totalAppearances": 40,
+      "yearsAppeared": 25,
+      "recentYears": [
+        2017,
+        2018,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 96
+    },
+    {
+      "topic": "Interrupt Driven I/O",
+      "totalAppearances": 16,
+      "yearsAppeared": 14,
+      "recentYears": [
+        2018,
+        2020,
+        2023,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 69
+    },
+    {
+      "topic": "Main Memory and Secondary Storage",
+      "totalAppearances": 15,
+      "yearsAppeared": 11,
+      "recentYears": [
+        2024,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 49
+    },
+    {
+      "topic": "Addressing Modes",
+      "totalAppearances": 14,
+      "yearsAppeared": 13,
+      "recentYears": [
+        2017,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 45
+    },
+    {
+      "topic": "Instruction Cycle and Flow",
+      "totalAppearances": 12,
+      "yearsAppeared": 10,
+      "recentYears": [
+        2022,
+        2025
+      ],
+      "recencyYears": 1,
+      "predictedProb2027": 45
+    },
+    {
+      "topic": "Data Path Design",
+      "totalAppearances": 10,
+      "yearsAppeared": 9,
+      "recentYears": [
+        2018,
+        2019,
+        2023
+      ],
+      "recencyYears": 3,
+      "predictedProb2027": 45
+    }
+  ],
+  "pds": [
+    {
+      "topic": "Binary Trees and Traversals",
+      "totalAppearances": 98,
+      "yearsAppeared": 31,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    },
+    {
+      "topic": "Functions and Parameter Passing",
+      "totalAppearances": 73,
+      "yearsAppeared": 30,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 94
+    },
+    {
+      "topic": "Data Types and Operators",
+      "totalAppearances": 35,
+      "yearsAppeared": 16,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 91
+    },
+    {
+      "topic": "Linked Lists (Singly, Doubly, Circular)",
+      "totalAppearances": 31,
+      "yearsAppeared": 20,
+      "recentYears": [
+        2017,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 92
+    },
+    {
+      "topic": "Arrays and Matrices",
+      "totalAppearances": 19,
+      "yearsAppeared": 15,
+      "recentYears": [
+        2017,
+        2021,
+        2024,
+        2025
+      ],
+      "recencyYears": 1,
+      "predictedProb2027": 45
+    },
+    {
+      "topic": "Hashing",
+      "totalAppearances": 17,
+      "yearsAppeared": 13,
+      "recentYears": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 77
+    },
+    {
+      "topic": "Loop",
+      "totalAppearances": 17,
+      "yearsAppeared": 12,
+      "recentYears": [
+        2017,
+        2018,
+        2024,
+        2025
+      ],
+      "recencyYears": 1,
+      "predictedProb2027": 45
+    },
+    {
+      "topic": "Stacks and Applications",
+      "totalAppearances": 15,
+      "yearsAppeared": 12,
+      "recentYears": [
+        2021,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 69
+    },
+    {
+      "topic": "General",
+      "totalAppearances": 13,
+      "yearsAppeared": 5,
+      "recentYears": [
+        2017,
+        2024,
+        2025
+      ],
+      "recencyYears": 1,
+      "predictedProb2027": 45
+    },
+    {
+      "topic": "Queues and Circular Queues",
+      "totalAppearances": 12,
+      "yearsAppeared": 11,
+      "recentYears": [
+        2017,
+        2018,
+        2022,
+        2023
+      ],
+      "recencyYears": 3,
+      "predictedProb2027": 45
+    }
+  ],
+  "algo": [
+    {
+      "topic": "Big-O, Omega, Theta Notations",
+      "totalAppearances": 46,
+      "yearsAppeared": 25,
+      "recentYears": [
+        2017,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 81
+    },
+    {
+      "topic": "Minimum Spanning Trees (Prim, Kruskal)",
+      "totalAppearances": 42,
+      "yearsAppeared": 24,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 92
+    },
+    {
+      "topic": "Topological Sort",
+      "totalAppearances": 41,
+      "yearsAppeared": 23,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 59
+    },
+    {
+      "topic": "Recurrence Relations Analysis",
+      "totalAppearances": 29,
+      "yearsAppeared": 19,
+      "recentYears": [
+        2017,
+        2018,
+        2020,
+        2021,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 81
+    },
+    {
+      "topic": "BFS and DFS Traversals",
+      "totalAppearances": 25,
+      "yearsAppeared": 17,
+      "recentYears": [
+        2017,
+        2018,
+        2020,
+        2021,
+        2023,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 78
+    },
+    {
+      "topic": "Shortest Paths (Dijkstra, Bellman-Ford, Floyd-Warshall)",
+      "totalAppearances": 21,
+      "yearsAppeared": 16,
+      "recentYears": [
+        2020,
+        2021,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 63
+    },
+    {
+      "topic": "Dynamic Programming",
+      "totalAppearances": 16,
+      "yearsAppeared": 11,
+      "recentYears": [
+        2017,
+        2018,
+        2020,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 49
+    },
+    {
+      "topic": "Greedy Algorithms",
+      "totalAppearances": 16,
+      "yearsAppeared": 9,
+      "recentYears": [
+        2017,
+        2018,
+        2020,
+        2021
+      ],
+      "recencyYears": 5,
+      "predictedProb2027": 45
+    },
+    {
+      "topic": "P and NP Classes",
+      "totalAppearances": 14,
+      "yearsAppeared": 10,
+      "recentYears": [],
+      "recencyYears": 11,
+      "predictedProb2027": 45
+    },
+    {
+      "topic": "Divide and Conquer",
+      "totalAppearances": 5,
+      "yearsAppeared": 4,
+      "recentYears": [
+        2019
+      ],
+      "recencyYears": 7,
+      "predictedProb2027": 45
+    }
+  ],
+  "os": [
+    {
+      "topic": "Virtual Memory and Demand Paging",
+      "totalAppearances": 105,
+      "yearsAppeared": 32,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    },
+    {
+      "topic": "CPU Scheduling Algorithms (FCFS, SJF, SRTF, Round Robin, Priority)",
+      "totalAppearances": 83,
+      "yearsAppeared": 31,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    },
+    {
+      "topic": "Process Lifecycle and State Transitions",
+      "totalAppearances": 79,
+      "yearsAppeared": 30,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    },
+    {
+      "topic": "Deadlock Necessary Conditions",
+      "totalAppearances": 41,
+      "yearsAppeared": 24,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2022,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 75
+    },
+    {
+      "topic": "System Call",
+      "totalAppearances": 27,
+      "yearsAppeared": 16,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2021,
+        2023,
+        2024,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 73
+    },
+    {
+      "topic": "File Allocation Methods (Contiguous, Linked, Indexed)",
+      "totalAppearances": 11,
+      "yearsAppeared": 10,
+      "recentYears": [
+        2017,
+        2019,
+        2022,
+        2025
+      ],
+      "recencyYears": 1,
+      "predictedProb2027": 45
+    },
+    {
+      "topic": "Threads and Multithreading",
+      "totalAppearances": 10,
+      "yearsAppeared": 7,
+      "recentYears": [
+        2017,
+        2021,
+        2023,
+        2024
+      ],
+      "recencyYears": 2,
+      "predictedProb2027": 45
+    },
+    {
+      "topic": "General",
+      "totalAppearances": 5,
+      "yearsAppeared": 5,
+      "recentYears": [
+        2017
+      ],
+      "recencyYears": 9,
+      "predictedProb2027": 45
+    }
+  ],
+  "toc": [
+    {
+      "topic": "Finite Automata (DFA, NFA, epsilon-NFA)",
+      "totalAppearances": 87,
+      "yearsAppeared": 32,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    },
+    {
+      "topic": "Regular Expressions",
+      "totalAppearances": 64,
+      "yearsAppeared": 28,
+      "recentYears": [
+        2018,
+        2019,
+        2020,
+        2021,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 90
+    },
+    {
+      "topic": "Pumping Lemma for Regular Languages",
+      "totalAppearances": 64,
+      "yearsAppeared": 28,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 89
+    },
+    {
+      "topic": "Context-Free Grammars",
+      "totalAppearances": 36,
+      "yearsAppeared": 15,
+      "recentYears": [
+        2017,
+        2018,
+        2020,
+        2021,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 89
+    },
+    {
+      "topic": "Ambiguity in Grammars",
+      "totalAppearances": 15,
+      "yearsAppeared": 13,
+      "recentYears": [
+        2017,
+        2018,
+        2020,
+        2021,
+        2022,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 77
+    },
+    {
+      "topic": "Undecidability",
+      "totalAppearances": 13,
+      "yearsAppeared": 11,
+      "recentYears": [
+        2017,
+        2019
+      ],
+      "recencyYears": 7,
+      "predictedProb2027": 45
+    }
+  ],
+  "cn": [
+    {
+      "topic": "MAC Protocols (CSMA/CD, Pure/Slotted ALOHA)",
+      "totalAppearances": 187,
+      "yearsAppeared": 24,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    },
+    {
+      "topic": "Data Transmission and Delays",
+      "totalAppearances": 102,
+      "yearsAppeared": 23,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 96
+    },
+    {
+      "topic": "Network Address Translation (NAT)",
+      "totalAppearances": 38,
+      "yearsAppeared": 15,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020
+      ],
+      "recencyYears": 6,
+      "predictedProb2027": 45
+    },
+    {
+      "topic": "Physical Layer",
+      "totalAppearances": 33,
+      "yearsAppeared": 14,
+      "recentYears": [
+        2017,
+        2020,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 46
+    },
+    {
+      "topic": "OSI and TCP/IP Reference Models",
+      "totalAppearances": 5,
+      "yearsAppeared": 4,
+      "recentYears": [
+        2025
+      ],
+      "recencyYears": 1,
+      "predictedProb2027": 45
+    }
+  ],
+  "cd": [
+    {
+      "topic": "Top-Down Parsing (LL(1))",
+      "totalAppearances": 60,
+      "yearsAppeared": 27,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 92
+    },
+    {
+      "topic": "Three-Address Code",
+      "totalAppearances": 29,
+      "yearsAppeared": 17,
+      "recentYears": [
+        2017,
+        2020,
+        2021,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 86
+    },
+    {
+      "topic": "Runtime Environment",
+      "totalAppearances": 23,
+      "yearsAppeared": 15,
+      "recentYears": [
+        2021,
+        2023,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 51
+    },
+    {
+      "topic": "Syntax Trees and Translation Schemes",
+      "totalAppearances": 13,
+      "yearsAppeared": 10,
+      "recentYears": [
+        2018,
+        2019,
+        2021,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 85
+    },
+    {
+      "topic": "Data Flow Analysis (Live Variables, Reaching Definitions)",
+      "totalAppearances": 10,
+      "yearsAppeared": 9,
+      "recentYears": [
+        2018,
+        2020,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 61
+    },
+    {
+      "topic": "Matching",
+      "totalAppearances": 5,
+      "yearsAppeared": 5,
+      "recentYears": [
+        2017,
+        2024
+      ],
+      "recencyYears": 2,
+      "predictedProb2027": 45
+    }
+  ],
+  "math": [
+    {
+      "topic": "Matrix Algebra",
+      "totalAppearances": 80,
+      "yearsAppeared": 30,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    },
+    {
+      "topic": "Probability Theory",
+      "totalAppearances": 70,
+      "yearsAppeared": 31,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 94
+    },
+    {
+      "topic": "Planarity and Euler Graphs",
+      "totalAppearances": 69,
+      "yearsAppeared": 29,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 84
+    },
+    {
+      "topic": "Propositional Equivalences",
+      "totalAppearances": 54,
+      "yearsAppeared": 29,
+      "recentYears": [
+        2017,
+        2018,
+        2020,
+        2021,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 90
+    },
+    {
+      "topic": "LU Decomposition",
+      "totalAppearances": 52,
+      "yearsAppeared": 26,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    },
+    {
+      "topic": "Set Operations",
+      "totalAppearances": 35,
+      "yearsAppeared": 19,
+      "recentYears": [
+        2018,
+        2019,
+        2021,
+        2023,
+        2024
+      ],
+      "recencyYears": 2,
+      "predictedProb2027": 45
+    },
+    {
+      "topic": "Equivalence Relations and Partitions",
+      "totalAppearances": 23,
+      "yearsAppeared": 19,
+      "recentYears": [
+        2019,
+        2020,
+        2021,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 67
+    },
+    {
+      "topic": "Group Theory",
+      "totalAppearances": 23,
+      "yearsAppeared": 19,
+      "recentYears": [
+        2018,
+        2020,
+        2021,
+        2022,
+        2024,
+        2025
+      ],
+      "recencyYears": 1,
+      "predictedProb2027": 54
+    },
+    {
+      "topic": "Permutations and Combinations",
+      "totalAppearances": 22,
+      "yearsAppeared": 15,
+      "recentYears": [
+        2017,
+        2020,
+        2021,
+        2022,
+        2023,
+        2025
+      ],
+      "recencyYears": 1,
+      "predictedProb2027": 51
+    },
+    {
+      "topic": "Functions and Bijections",
+      "totalAppearances": 20,
+      "yearsAppeared": 14,
+      "recentYears": [
+        2017,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 88
+    }
+  ],
+  "digital": [
+    {
+      "topic": "Boolean Functions",
+      "totalAppearances": 75,
+      "yearsAppeared": 30,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 85
+    },
+    {
+      "topic": "Number System",
+      "totalAppearances": 64,
+      "yearsAppeared": 30,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    },
+    {
+      "topic": "Combinational Circuit",
+      "totalAppearances": 36,
+      "yearsAppeared": 22,
+      "recentYears": [
+        2017,
+        2020,
+        2021,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 86
+    },
+    {
+      "topic": "Sequential Circuit",
+      "totalAppearances": 28,
+      "yearsAppeared": 17,
+      "recentYears": [
+        2017,
+        2018,
+        2021,
+        2023,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 74
+    }
+  ],
+  "dbms": [
+    {
+      "topic": "Relational Model Constraints",
+      "totalAppearances": 79,
+      "yearsAppeared": 28,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    },
+    {
+      "topic": "SQL",
+      "totalAppearances": 55,
+      "yearsAppeared": 25,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2025
+      ],
+      "recencyYears": 1,
+      "predictedProb2027": 59
+    },
+    {
+      "topic": "Normal Forms (1NF, 2NF, 3NF, BCNF)",
+      "totalAppearances": 49,
+      "yearsAppeared": 27,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 92
+    },
+    {
+      "topic": "Transaction",
+      "totalAppearances": 48,
+      "yearsAppeared": 23,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2024,
+        2025
+      ],
+      "recencyYears": 1,
+      "predictedProb2027": 62
+    },
+    {
+      "topic": "File Structures (Heap, Sorted)",
+      "totalAppearances": 37,
+      "yearsAppeared": 19,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2023,
+        2024,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 78
+    },
+    {
+      "topic": "Tuple Relational Calculus",
+      "totalAppearances": 11,
+      "yearsAppeared": 11,
+      "recentYears": [
+        2017,
+        2021,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 73
+    }
+  ],
+  "aptitude": [
+    {
+      "topic": "Probability",
+      "totalAppearances": 156,
+      "yearsAppeared": 17,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    },
+    {
+      "topic": "Verbal Deductions",
+      "totalAppearances": 113,
+      "yearsAppeared": 17,
+      "recentYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "recencyYears": 0,
+      "predictedProb2027": 99
+    }
+  ]
+}
