@@ -48,6 +48,7 @@ import {
 import LiveMockTest from "./LiveMockTest";
 import { cleanQuestionText } from "../utils/formatQuestion";
 import { getConceptHint } from "../utils/conceptHints";
+import { formatNatAnswer, isNatAnswerCorrect } from "../utils/gradeAnswer";
 import {
   DoraemonReaction,
   DoraemonReactionToast,
@@ -155,16 +156,14 @@ function QuestionCard({
         expected.every((val, idx) => val === actual[idx])
       );
     }
-    const cleanInput = natInput.trim();
-    const expectedStr = String(q.correctAnswer).trim();
-    if (cleanInput === expectedStr) return true;
-    const numIn = Number(cleanInput);
-    const numExp = Number(expectedStr);
-    if (!Number.isNaN(numIn) && !Number.isNaN(numExp) && cleanInput !== "") {
-      return Math.abs(numIn - numExp) <= 0.02;
-    }
-    return false;
+    return isNatAnswerCorrect(natInput, String(q.correctAnswer));
   }, [checked, natInput, q.correctAnswer, q.type, selectedMcq, selectedMsq]);
+
+  const formattedCorrectAnswer = Array.isArray(q.correctAnswer)
+    ? q.correctAnswer.join(", ")
+    : q.type === "NAT"
+      ? formatNatAnswer(q.correctAnswer)
+      : q.correctAnswer;
 
   const toggleMsq = (letter: string) => {
     if (checked) return;
@@ -314,16 +313,7 @@ function QuestionCard({
                   const act = [...selectedMsq].sort();
                   ok = exp.length === act.length && exp.every((v, i) => v === act[i]);
                 } else {
-                  const ci = natInput.trim();
-                  const ce = String(q.correctAnswer).trim();
-                  if (ci === ce) ok = true;
-                  else {
-                    const ni = Number(ci);
-                    const ne = Number(ce);
-                    if (!Number.isNaN(ni) && !Number.isNaN(ne) && ci !== "") {
-                      ok = Math.abs(ni - ne) <= 0.02;
-                    }
-                  }
+                  ok = isNatAnswerCorrect(natInput, String(q.correctAnswer));
                 }
                 onSolved(ok, q.topicName);
               }}
@@ -395,10 +385,7 @@ function QuestionCard({
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-3 py-1 text-rose-700">
-                <XCircle className="h-4 w-4" /> Answer:{" "}
-                {Array.isArray(q.correctAnswer)
-                  ? q.correctAnswer.join(", ")
-                  : q.correctAnswer}
+                <XCircle className="h-4 w-4" /> Answer: {formattedCorrectAnswer}
               </span>
             )}
           </div>
@@ -438,10 +425,7 @@ function QuestionCard({
                 : natInput.trim() || "Empty"}
             </span>
             <span className="text-emerald-800">
-              Correct Answer:{" "}
-              {Array.isArray(q.correctAnswer)
-                ? q.correctAnswer.join(", ")
-                : q.correctAnswer}
+              Correct Answer: {formattedCorrectAnswer}
             </span>
             <span>Confidence Match: {q.confidence}%</span>
           </div>
@@ -464,9 +448,7 @@ function QuestionCard({
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-sky-200/70 pb-2 text-[11px]">
             <span>
               <strong className="text-slate-900">Answer:</strong>{" "}
-              {Array.isArray(q.correctAnswer)
-                ? q.correctAnswer.join(", ")
-                : q.correctAnswer}
+              {formattedCorrectAnswer}
             </span>
             {q.sourceUrl && (
               <a

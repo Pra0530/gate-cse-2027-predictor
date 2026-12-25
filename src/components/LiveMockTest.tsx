@@ -17,6 +17,7 @@ import {
 import { PREDICTED_QUESTIONS, QuestionType, SUBJECTS, SubjectId } from "../data/gateData";
 import { cleanQuestionText } from "../utils/formatQuestion";
 import { getConceptHint } from "../utils/conceptHints";
+import { formatNatAnswer, isNatAnswerCorrect } from "../utils/gradeAnswer";
 
 export interface TestQuestion {
   id: string;
@@ -114,15 +115,14 @@ function evaluateAnswer(
       ? "correct"
       : "wrong";
   }
-  const cleanIn = String(userAns).trim();
-  const cleanExp = String(q.correctAnswer).trim();
-  if (cleanIn === cleanExp) return "correct";
-  const nIn = Number(cleanIn);
-  const nExp = Number(cleanExp);
-  if (!Number.isNaN(nIn) && !Number.isNaN(nExp)) {
-    return Math.abs(nIn - nExp) <= 0.02 ? "correct" : "wrong";
-  }
-  return "wrong";
+  return isNatAnswerCorrect(
+    Array.isArray(userAns) ? userAns.join(",") : userAns,
+    Array.isArray(q.correctAnswer)
+      ? q.correctAnswer.join(",")
+      : q.correctAnswer,
+  )
+    ? "correct"
+    : "wrong";
 }
 
 export default function LiveMockTest() {
@@ -553,7 +553,9 @@ export default function LiveMockTest() {
                       <strong>
                         {Array.isArray(q.correctAnswer)
                           ? q.correctAnswer.join(", ")
-                          : q.correctAnswer}
+                          : q.type === "NAT"
+                            ? formatNatAnswer(q.correctAnswer)
+                            : q.correctAnswer}
                       </strong>
                     </span>
                   </div>
