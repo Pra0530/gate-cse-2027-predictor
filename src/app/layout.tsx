@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Nunito, Fredoka, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const nunito = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+const fredoka = Fredoka({
+  variable: "--font-fredoka",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -13,9 +20,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GATE CSE 2027 Predictor | ML/RAG Topic & Question Forecaster",
+  title: "Neha's GATE CSE 2027 Study Garden | Cute ML/RAG Predictor",
   description:
-    "Subject-wise GATE CSE 2027 topic recurrence heatmaps, Cox/LightGBM hazard predictions, and verified MCQ/MSQ/NAT practice questions built on 10 years of PYQs and GitHub resources.",
+    "Cozy kawaii GATE CSE 2027 predictor with a 43-day sprint schedule, 1,353 repeated & predicted questions, Shinchan breaks, Doraemon cheers, water reminders, and live CBT mock tests.",
 };
 
 export default function RootLayout({
@@ -26,9 +33,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${nunito.variable} ${fredoka.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100">
+      <body className="min-h-full flex flex-col text-slate-800 font-sans">
         {children}
       </body>
     </html>

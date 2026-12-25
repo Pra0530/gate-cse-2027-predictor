@@ -30,11 +30,9 @@ export interface TestQuestion {
 }
 
 function buildCuratedLiveTest(): TestQuestion[] {
-  // Balanced 15-question live example test spanning all 11 subjects (MCQ + MSQ + NAT)
   const picks: TestQuestion[] = [];
   const usedIds = new Set<string>();
 
-  // First take 1 question per subject (11 Qs)
   for (const subj of SUBJECTS) {
     const match = PREDICTED_QUESTIONS.find((q) => q.subjectId === subj.id);
     if (match && !usedIds.has(match.id)) {
@@ -54,7 +52,6 @@ function buildCuratedLiveTest(): TestQuestion[] {
     }
   }
 
-  // Add 4 more high-weightage Qs (algo, os, cn, math) to reach 15 Qs
   for (const subjId of ["algo", "os", "cn", "math"] as SubjectId[]) {
     const match = PREDICTED_QUESTIONS.find(
       (q) => q.subjectId === subjId && !usedIds.has(q.id)
@@ -80,7 +77,7 @@ function buildCuratedLiveTest(): TestQuestion[] {
 }
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
-const DEFAULT_DURATION_SEC = 35 * 60; // 35 minutes for 15 GATE-style questions
+const DEFAULT_DURATION_SEC = 35 * 60;
 
 function formatTime(sec: number): string {
   const m = Math.floor(Math.max(0, sec) / 60);
@@ -115,7 +112,6 @@ function evaluateAnswer(
       ? "correct"
       : "wrong";
   }
-  // NAT tolerance
   const cleanIn = String(userAns).trim();
   const cleanExp = String(q.correctAnswer).trim();
   if (cleanIn === cleanExp) return "correct";
@@ -130,7 +126,7 @@ function evaluateAnswer(
 export default function LiveMockTest() {
   const [phase, setPhase] = useState<"intro" | "running" | "submitted">("intro");
   const [testTitle, setTestTitle] = useState<string>(
-    "GATE CSE 2027 Live Example Mock (15 Questions)"
+    "GATE CSE 2027 Cozy Mock Test (15 Questions)"
   );
   const [questions, setQuestions] = useState<TestQuestion[]>(() =>
     buildCuratedLiveTest()
@@ -143,7 +139,6 @@ export default function LiveMockTest() {
   const [marked, setMarked] = useState<Record<string, boolean>>({});
   const [timeLeft, setTimeLeft] = useState<number>(DEFAULT_DURATION_SEC);
 
-  // Countdown timer
   useEffect(() => {
     if (phase !== "running") return;
     const id = setInterval(() => {
@@ -158,7 +153,6 @@ export default function LiveMockTest() {
     return () => clearInterval(id);
   }, [phase]);
 
-  // Mark current question visited
   useEffect(() => {
     if (phase !== "running") return;
     const q = questions[currentIdx];
@@ -202,7 +196,7 @@ export default function LiveMockTest() {
       );
       fetched.forEach((arr, idx) => {
         if (Array.isArray(arr) && arr.length > 0) {
-          const take = idx < 4 ? 2 : 1; // 2 from top 4 core subjects + 1 each = 15 Qs
+          const take = idx < 4 ? 2 : 1;
           const pool = [...arr.slice(0, 60)].sort(() => Math.random() - 0.5);
           for (const q of pool.slice(0, take)) {
             picked.push({
@@ -223,7 +217,7 @@ export default function LiveMockTest() {
       if (picked.length >= 10) {
         setQuestions(picked);
         setTestTitle(
-          `Randomized High-Yield Mock (${picked.length} Questions from 1,320 PYQ Bank)`
+          `Randomized High-Yield Mock (${picked.length} Qs from 1,320 PYQs)`
         );
       }
     } finally {
@@ -293,83 +287,87 @@ export default function LiveMockTest() {
         (typeof ans === "string" && ans.trim() !== ""));
     const isMarked = !!marked[q.id];
     const isVis = !!visited[q.id];
-    const ring = idx === currentIdx ? "ring-2 ring-indigo-400" : "";
+    const ring = idx === currentIdx ? "ring-2 ring-sky-500 ring-offset-2" : "";
 
     if (isMarked && hasAns)
-      return `bg-purple-600 text-white border-purple-400 ${ring}`;
-    if (isMarked) return `bg-purple-500/30 text-purple-200 border-purple-500 ${ring}`;
-    if (hasAns) return `bg-emerald-600 text-white border-emerald-400 ${ring}`;
-    if (isVis) return `bg-rose-600/80 text-white border-rose-400 ${ring}`;
-    return `bg-slate-800 text-slate-300 border-slate-700 ${ring}`;
+      return `bg-violet-500 text-white border-violet-600 ${ring}`;
+    if (isMarked)
+      return `bg-violet-100 text-violet-700 border-violet-300 ${ring}`;
+    if (hasAns) return `bg-emerald-400 text-white border-emerald-500 ${ring}`;
+    if (isVis) return `bg-rose-400 text-white border-rose-500 ${ring}`;
+    return `bg-white text-slate-600 border-slate-200 ${ring}`;
   };
 
   if (phase === "intro") {
     const totalMarks = questions.reduce((s, q) => s + q.marks, 0);
     return (
-      <div className="space-y-5">
-        <div className="rounded-xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/50 p-6">
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-            <Award className="h-3.5 w-3.5" />
-            Live CBT Example Test · Real GATE Marking Scheme
-          </div>
-          <h2 className="text-2xl font-bold text-white">{testTitle}</h2>
-          <p className="mt-2 max-w-2xl text-sm text-slate-300">
-            Experience the exact GATE exam flow with a live countdown timer, color-coded
-            TCS iON-style question palette, MCQ/MSQ/NAT mixed questions across all 11
-            subjects, and real negative marking (`-1/3` for 1M MCQ, `-2/3` for 2M MCQ,
-            `0` for MSQ/NAT).
-          </p>
+      <div className="cute-card rounded-[2rem] bg-gradient-to-br from-white via-[#f0f9ff] to-[#fef9e7] p-6 sm:p-8">
+        <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-100 px-3.5 py-1 text-xs font-extrabold text-emerald-700">
+          <Award className="h-3.5 w-3.5" />
+          Live CBT Example Test · Real GATE Marking
+        </div>
+        <h2 className="font-display text-3xl font-bold text-slate-800">{testTitle}</h2>
+        <p className="mt-2 max-w-2xl text-sm font-semibold text-slate-600">
+          Practice in a gentle, stress-free CBT room with a live countdown timer, cute
+          color-coded question palette, MCQ/MSQ/NAT mixed questions, and real GATE
+          negative marking (-1/3 for 1M MCQ, -2/3 for 2M MCQ, 0 for MSQ/NAT).
+        </p>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-              <div className="text-[11px] text-slate-400">Questions</div>
-              <div className="text-xl font-bold text-white">{questions.length}</div>
-            </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-              <div className="text-[11px] text-slate-400">Total Marks</div>
-              <div className="text-xl font-bold text-emerald-400">{totalMarks}</div>
-            </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-              <div className="text-[11px] text-slate-400">Duration</div>
-              <div className="text-xl font-bold text-sky-400">35 min</div>
-            </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-              <div className="text-[11px] text-slate-400">Format</div>
-              <div className="text-xl font-bold text-amber-300">MCQ/MSQ/NAT</div>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-2xl border-2 border-sky-100 bg-white/90 p-3.5 shadow-sm">
+            <div className="text-[11px] font-bold uppercase text-sky-500">Questions</div>
+            <div className="font-display text-2xl font-bold text-slate-800">
+              {questions.length}
             </div>
           </div>
+          <div className="rounded-2xl border-2 border-emerald-100 bg-white/90 p-3.5 shadow-sm">
+            <div className="text-[11px] font-bold uppercase text-emerald-600">
+              Total Marks
+            </div>
+            <div className="font-display text-2xl font-bold text-emerald-600">
+              {totalMarks}
+            </div>
+          </div>
+          <div className="rounded-2xl border-2 border-amber-100 bg-white/90 p-3.5 shadow-sm">
+            <div className="text-[11px] font-bold uppercase text-amber-600">Duration</div>
+            <div className="font-display text-2xl font-bold text-amber-600">35 min</div>
+          </div>
+          <div className="rounded-2xl border-2 border-pink-100 bg-white/90 p-3.5 shadow-sm">
+            <div className="text-[11px] font-bold uppercase text-pink-500">Format</div>
+            <div className="font-display text-xl font-bold text-pink-600">
+              MCQ/MSQ/NAT
+            </div>
+          </div>
+        </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={startTest}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
-            >
-              <Play className="h-4 w-4" />
-              Start Live Test Now
-            </button>
-            <button
-              type="button"
-              disabled={loadingRandom}
-              onClick={generateRandomFromBank}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-indigo-500/60"
-            >
-              <Shuffle className="h-4 w-4 text-sky-400" />
-              {loadingRandom
-                ? "Building Random Mock..."
-                : "Generate Random Test (from 1,320 PYQs)"}
-            </button>
-            <a
-              href="https://www.tcsion.com/OnlineAssessment/ScientificCalculator/Calculator.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-amber-300 transition hover:border-amber-500/60"
-            >
-              <Calculator className="h-4 w-4" />
-              Open TCS iON Calc
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
-          </div>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={startTest}
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 px-6 py-3 text-sm font-extrabold text-white shadow-md shadow-sky-200 transition hover:brightness-105"
+          >
+            <Play className="h-4 w-4" />
+            Start Live Test Now
+          </button>
+          <button
+            type="button"
+            disabled={loadingRandom}
+            onClick={generateRandomFromBank}
+            className="inline-flex items-center gap-2 rounded-2xl border-2 border-violet-200 bg-white px-4 py-2.5 text-sm font-bold text-violet-700 shadow-sm transition hover:bg-violet-50"
+          >
+            <Shuffle className="h-4 w-4" />
+            {loadingRandom ? "Mixing Questions..." : "Random Test (from 1,320 PYQs)"}
+          </button>
+          <a
+            href="https://www.tcsion.com/OnlineAssessment/ScientificCalculator/Calculator.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-800 transition hover:bg-amber-100"
+          >
+            <Calculator className="h-4 w-4" />
+            TCS iON Calc
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
         </div>
       </div>
     );
@@ -378,16 +376,18 @@ export default function LiveMockTest() {
   if (phase === "submitted") {
     return (
       <div className="space-y-5">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div className="cute-card rounded-[2rem] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
-              <h2 className="text-xl font-bold text-white">Test Score Report</h2>
-              <p className="text-xs text-slate-400">{testTitle}</p>
+              <h2 className="font-display text-2xl font-bold text-slate-800">
+                Your Cozy Score Report
+              </h2>
+              <p className="text-xs font-semibold text-slate-500">{testTitle}</p>
             </div>
             <button
               type="button"
               onClick={() => setPhase("intro")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:brightness-105"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Retake / New Test
@@ -395,57 +395,57 @@ export default function LiveMockTest() {
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
-            <div className="rounded-lg border border-slate-800 bg-slate-950 p-3">
-              <div className="text-[11px] text-slate-400">Net Score</div>
-              <div className="text-2xl font-bold text-emerald-400">
+            <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-3">
+              <div className="text-[11px] font-bold text-emerald-700">Net Score</div>
+              <div className="font-display text-2xl font-bold text-emerald-700">
                 {scoreSummary.score.toFixed(2)} / {scoreSummary.maxScore}
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-950 p-3">
-              <div className="text-[11px] text-slate-400">Accuracy</div>
-              <div className="text-2xl font-bold text-sky-400">
+            <div className="rounded-2xl border-2 border-sky-200 bg-sky-50 p-3">
+              <div className="text-[11px] font-bold text-sky-700">Accuracy</div>
+              <div className="font-display text-2xl font-bold text-sky-700">
                 {scoreSummary.accuracy.toFixed(1)}%
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-950 p-3">
-              <div className="text-[11px] text-slate-400">Correct</div>
-              <div className="text-2xl font-bold text-emerald-300">
+            <div className="rounded-2xl border-2 border-teal-200 bg-teal-50 p-3">
+              <div className="text-[11px] font-bold text-teal-700">Correct</div>
+              <div className="font-display text-2xl font-bold text-teal-700">
                 {scoreSummary.correct}
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-950 p-3">
-              <div className="text-[11px] text-slate-400">Wrong</div>
-              <div className="text-2xl font-bold text-rose-400">
+            <div className="rounded-2xl border-2 border-rose-200 bg-rose-50 p-3">
+              <div className="text-[11px] font-bold text-rose-700">Wrong</div>
+              <div className="font-display text-2xl font-bold text-rose-600">
                 {scoreSummary.wrong}
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-950 p-3">
-              <div className="text-[11px] text-slate-400">Neg. Penalty</div>
-              <div className="text-2xl font-bold text-amber-400">
+            <div className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-3">
+              <div className="text-[11px] font-bold text-amber-700">Neg. Penalty</div>
+              <div className="font-display text-2xl font-bold text-amber-700">
                 -{scoreSummary.negativeLost.toFixed(2)}
               </div>
             </div>
           </div>
 
           <div className="mt-5">
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-500">
               Subject Breakdown
             </h3>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {scoreSummary.bySubject.map((s) => (
                 <div
                   key={s.name}
-                  className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs"
+                  className="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs"
                 >
-                  <div className="flex justify-between font-medium text-slate-200">
+                  <div className="flex justify-between font-bold text-slate-700">
                     <span>{s.name}</span>
                     <span>
                       {s.correct}/{s.total}
                     </span>
                   </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded bg-slate-800">
+                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full bg-emerald-500"
+                      className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-400"
                       style={{ width: `${(s.correct / s.total) * 100}%` }}
                     />
                   </div>
@@ -455,40 +455,38 @@ export default function LiveMockTest() {
           </div>
         </div>
 
-        {/* Full Answer Review */}
         <div className="space-y-3">
           {questions.map((q, idx) => {
             const st = evaluateAnswer(q, responses[q.id]);
             const ua = responses[q.id];
             return (
-              <div
-                key={q.id}
-                className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs"
-              >
+              <div key={q.id} className="cute-card rounded-3xl p-5 text-xs">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold text-slate-200">
+                  <span className="font-bold text-slate-800">
                     Q{idx + 1}. {q.topicName} ({q.type} · {q.marks}M)
                   </span>
                   {st === "correct" ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-400">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 font-extrabold text-emerald-700">
                       <CheckCircle2 className="h-3.5 w-3.5" /> Correct (+{q.marks})
                     </span>
                   ) : st === "wrong" ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-rose-400">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 font-extrabold text-rose-700">
                       <XCircle className="h-3.5 w-3.5" /> Wrong (
                       {q.type === "MCQ" ? `-${(q.marks / 3).toFixed(2)}` : "0"})
                     </span>
                   ) : (
-                    <span className="text-slate-400">Skipped (0)</span>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-bold text-slate-500">
+                      Skipped (0)
+                    </span>
                   )}
                 </div>
-                <p className="mb-2 whitespace-pre-line text-sm text-slate-100">
+                <p className="mb-2 whitespace-pre-line text-sm font-semibold text-slate-800">
                   {cleanQuestionText(q.question)}
                 </p>
                 <div className="mb-2 flex flex-wrap gap-4 text-[11px]">
-                  <span className="text-slate-400">
+                  <span className="text-slate-600">
                     Your Answer:{" "}
-                    <strong className="text-slate-200">
+                    <strong className="text-slate-900">
                       {ua === undefined || (Array.isArray(ua) && ua.length === 0)
                         ? "—"
                         : Array.isArray(ua)
@@ -496,7 +494,7 @@ export default function LiveMockTest() {
                         : ua}
                     </strong>
                   </span>
-                  <span className="text-emerald-400">
+                  <span className="text-emerald-700">
                     Correct:{" "}
                     <strong>
                       {Array.isArray(q.correctAnswer)
@@ -505,7 +503,7 @@ export default function LiveMockTest() {
                     </strong>
                   </span>
                 </div>
-                <p className="rounded border border-slate-800 bg-slate-950 p-3 whitespace-pre-line text-slate-300">
+                <p className="whitespace-pre-line rounded-2xl border border-sky-100 bg-sky-50/70 p-3 font-medium text-slate-700">
                   {cleanQuestionText(q.explanation)}
                 </p>
               </div>
@@ -516,7 +514,6 @@ export default function LiveMockTest() {
     );
   }
 
-  // Running Test UI
   const userAns = responses[currentQ.id];
   const toggleMsq = (letter: string) => {
     const arr = Array.isArray(userAns) ? userAns : [];
@@ -528,18 +525,17 @@ export default function LiveMockTest() {
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      {/* Main Question Panel */}
       <div className="space-y-4 lg:col-span-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-3">
-          <div className="text-xs font-semibold text-slate-200">
+        <div className="cute-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
+          <div className="text-xs font-extrabold text-slate-700">
             Question {currentIdx + 1} of {questions.length} ·{" "}
-            <span className="text-indigo-300">{currentQ.topicName}</span>
+            <span className="text-sky-600">{currentQ.topicName}</span>
           </div>
           <div
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 font-mono text-sm font-bold ${
+            className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-1 font-mono text-sm font-extrabold ${
               timeLeft < 300
-                ? "border-rose-500/50 bg-rose-500/15 text-rose-300"
-                : "border-sky-500/40 bg-sky-500/10 text-sky-300"
+                ? "border-rose-300 bg-rose-100 text-rose-700"
+                : "border-sky-200 bg-sky-100 text-sky-700"
             }`}
           >
             <Clock className="h-4 w-4" />
@@ -547,21 +543,21 @@ export default function LiveMockTest() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
+        <div className="cute-card rounded-3xl p-6">
           <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded bg-indigo-500/20 px-2 py-0.5 font-semibold text-indigo-300">
+            <span className="rounded-full border border-sky-200 bg-sky-100 px-3 py-0.5 font-extrabold text-sky-700">
               {currentQ.type}
             </span>
-            <span className="rounded bg-slate-800 px-2 py-0.5 text-slate-200">
+            <span className="rounded-full border border-amber-200 bg-amber-100 px-3 py-0.5 font-bold text-amber-800">
               +{currentQ.marks}M{" "}
               {currentQ.type === "MCQ"
                 ? `/ -${(currentQ.marks / 3).toFixed(2)}M`
                 : "/ No Negative"}
             </span>
-            <span className="text-slate-400">{currentQ.sourceLabel}</span>
+            <span className="font-semibold text-slate-500">{currentQ.sourceLabel}</span>
           </div>
 
-          <p className="mb-5 whitespace-pre-line text-sm leading-relaxed text-slate-100">
+          <p className="mb-5 whitespace-pre-line text-sm font-semibold leading-relaxed text-slate-800">
             {cleanQuestionText(currentQ.question)}
           </p>
 
@@ -583,13 +579,13 @@ export default function LiveMockTest() {
                           ? setResponses((p) => ({ ...p, [currentQ.id]: letter }))
                           : toggleMsq(letter)
                       }
-                      className={`flex w-full items-start gap-3 rounded-lg border px-4 py-3 text-left text-sm transition ${
+                      className={`flex w-full items-start gap-3 rounded-2xl border-2 px-4 py-3 text-left text-sm font-semibold transition ${
                         isSel
-                          ? "border-indigo-500 bg-indigo-500/20 text-white"
-                          : "border-slate-800 bg-slate-950/70 text-slate-200 hover:border-slate-700"
+                          ? "border-sky-400 bg-sky-100 text-sky-900 shadow-sm"
+                          : "border-slate-200 bg-white text-slate-700 hover:border-sky-200 hover:bg-sky-50/40"
                       }`}
                     >
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border border-slate-600 font-mono text-xs font-bold">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-sky-300 bg-white font-mono text-xs font-extrabold text-sky-700">
                         {letter}
                       </span>
                       <span>{cleanQuestionText(opt)}</span>
@@ -601,7 +597,7 @@ export default function LiveMockTest() {
 
           {currentQ.type === "NAT" && (
             <div>
-              <label className="mb-1.5 block text-xs text-slate-400">
+              <label className="mb-1.5 block text-xs font-bold text-slate-600">
                 Numerical Answer (use mouse/virtual calculator for exam practice):
               </label>
               <input
@@ -611,19 +607,19 @@ export default function LiveMockTest() {
                   setResponses((p) => ({ ...p, [currentQ.id]: e.target.value }))
                 }
                 placeholder="Type numerical answer..."
-                className="w-full max-w-xs rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="w-full max-w-xs rounded-2xl border-2 border-sky-200 bg-white px-4 py-2.5 font-mono text-sm font-bold text-slate-800 placeholder-slate-400 focus:border-sky-400 focus:outline-none"
               />
             </div>
           )}
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-4">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4">
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() =>
                   setMarked((p) => ({ ...p, [currentQ.id]: !p[currentQ.id] }))
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-purple-500/40 bg-purple-500/15 px-3 py-1.5 text-xs font-semibold text-purple-200 hover:bg-purple-500/25"
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700 hover:bg-violet-100"
               >
                 <Flag className="h-3.5 w-3.5" />
                 {marked[currentQ.id] ? "Unmark Review" : "Mark for Review"}
@@ -637,9 +633,9 @@ export default function LiveMockTest() {
                     return copy;
                   })
                 }
-                className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                className="rounded-xl border-2 border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
               >
-                Clear Response
+                Clear
               </button>
             </div>
 
@@ -648,7 +644,7 @@ export default function LiveMockTest() {
                 type="button"
                 disabled={currentIdx === 0}
                 onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 disabled:opacity-40"
+                className="rounded-xl border-2 border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 disabled:opacity-40"
               >
                 Previous
               </button>
@@ -658,7 +654,7 @@ export default function LiveMockTest() {
                 onClick={() =>
                   setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))
                 }
-                className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40"
+                className="rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-1.5 text-xs font-extrabold text-white shadow-sm hover:brightness-105 disabled:opacity-40"
               >
                 Save & Next
               </button>
@@ -667,10 +663,9 @@ export default function LiveMockTest() {
         </div>
       </div>
 
-      {/* TCS iON Question Palette */}
       <aside className="lg:col-span-4">
-        <div className="sticky top-20 rounded-xl border border-slate-800 bg-slate-900/80 p-4">
-          <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div className="cute-card sticky top-24 rounded-3xl p-5">
+          <div className="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-500">
             Question Palette
           </div>
           <div className="grid grid-cols-5 gap-2">
@@ -679,7 +674,7 @@ export default function LiveMockTest() {
                 key={q.id}
                 type="button"
                 onClick={() => setCurrentIdx(i)}
-                className={`flex h-9 items-center justify-center rounded-md border font-mono text-xs font-bold transition ${paletteColor(
+                className={`flex h-10 items-center justify-center rounded-xl border-2 font-mono text-xs font-extrabold transition ${paletteColor(
                   q,
                   i
                 )}`}
@@ -689,18 +684,18 @@ export default function LiveMockTest() {
             ))}
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] text-slate-400">
+          <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] font-bold text-slate-600">
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded bg-emerald-600" /> Answered
+              <span className="h-3 w-3 rounded-full bg-emerald-400" /> Answered
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded bg-rose-600/80" /> Not Answered
+              <span className="h-3 w-3 rounded-full bg-rose-400" /> Not Answered
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded bg-purple-600" /> Marked
+              <span className="h-3 w-3 rounded-full bg-violet-500" /> Marked
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded bg-slate-800 border border-slate-700" />{" "}
+              <span className="h-3 w-3 rounded-full border border-slate-300 bg-white" />{" "}
               Not Visited
             </span>
           </div>
@@ -708,9 +703,9 @@ export default function LiveMockTest() {
           <button
             type="button"
             onClick={() => setPhase("submitted")}
-            className="mt-5 w-full rounded-lg bg-emerald-600 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-500"
+            className="mt-5 w-full rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 py-3 text-sm font-extrabold text-white shadow-md shadow-emerald-200 transition hover:brightness-105"
           >
-            Submit Test
+            Submit Test ✨
           </button>
         </div>
       </aside>

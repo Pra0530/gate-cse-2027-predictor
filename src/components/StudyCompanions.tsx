@@ -20,7 +20,7 @@ export const SHINCHAN_RELAX_GIFS = [
   {
     label: "Juice Break",
     url: "https://media.tenor.com/mSGRFtkxTjAAAAAC/shin-chan-cayon-shin-chan.gif",
-    note: "Sip something yummy & shake out your shoulders.",
+    note: "Sip something yummy & shake out your shoulders!",
   },
   {
     label: "Grass Dance",
@@ -85,7 +85,7 @@ export function DoraemonReactionToast({
 }) {
   useEffect(() => {
     if (!reaction) return;
-    const t = setTimeout(onClose, 6500);
+    const t = setTimeout(onClose, 7000);
     return () => clearTimeout(t);
   }, [reaction, onClose]);
 
@@ -94,18 +94,14 @@ export function DoraemonReactionToast({
   return (
     <div
       key={reaction.id}
-      className="animate-bounce-pop fixed bottom-5 left-5 z-50 w-[330px] max-w-[92vw] overflow-hidden rounded-2xl border shadow-2xl backdrop-blur-md"
-      style={{
-        borderColor: reaction.isCorrect
-          ? "rgba(52, 211, 153, 0.55)"
-          : "rgba(96, 165, 250, 0.55)",
-        backgroundColor: reaction.isCorrect
-          ? "rgba(6, 78, 59, 0.92)"
-          : "rgba(15, 23, 42, 0.95)",
-      }}
+      className={`animate-bounce-pop fixed bottom-5 left-5 z-50 w-[345px] max-w-[92vw] overflow-hidden rounded-3xl border-2 p-3.5 shadow-2xl backdrop-blur-md ${
+        reaction.isCorrect
+          ? "border-emerald-300 bg-gradient-to-br from-emerald-50/95 via-white/95 to-amber-50/95"
+          : "border-sky-300 bg-gradient-to-br from-sky-50/95 via-white/95 to-pink-50/95"
+      }`}
     >
-      <div className="flex items-start gap-3 p-3.5">
-        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-white/20 bg-white">
+      <div className="flex items-start gap-3">
+        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-white bg-white shadow-md">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={reaction.gif}
@@ -113,23 +109,29 @@ export function DoraemonReactionToast({
             className="h-full w-full object-cover"
           />
         </div>
-        <div className="min-w-0 flex-1 pr-4">
-          <div className="mb-1 inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-            <Sparkles className="h-3 w-3 text-amber-300" />
+        <div className="min-w-0 flex-1 pr-5">
+          <div
+            className={`mb-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
+              reaction.isCorrect
+                ? "bg-emerald-100 text-emerald-700"
+                : "bg-sky-100 text-sky-700"
+            }`}
+          >
+            <Sparkles className="h-3 w-3 text-amber-500" />
             {reaction.isCorrect ? "Doraemon Says: Yay!" : "Doraemon Cheers You On!"}
           </div>
-          <p className="text-xs font-semibold leading-snug text-white">
+          <p className="text-xs font-bold leading-snug text-slate-800">
             {reaction.message}
           </p>
-          <p className="mt-1 truncate text-[10px] text-white/70">
-            Topic: {reaction.topicName}
+          <p className="mt-1 truncate text-[10px] font-semibold text-slate-500">
+            {reaction.topicName}
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close Doraemon reaction"
-          className="absolute right-2.5 top-2.5 rounded-full bg-black/25 p-1 text-white/80 hover:bg-black/45 hover:text-white"
+          className="absolute right-2.5 top-2.5 rounded-full bg-slate-200/80 p-1 text-slate-600 hover:bg-slate-300 hover:text-slate-900"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -147,7 +149,7 @@ export function ShinchanBreakModal({
   solvedCount: number;
   onClose: () => void;
 }) {
-  const [secondsLeft, setSecondsLeft] = useState(180); // 3 min relax break
+  const [secondsLeft, setSecondsLeft] = useState(180);
   const [paused, setPaused] = useState(false);
   const [activeGifIdx, setActiveGifIdx] = useState(0);
 
@@ -172,100 +174,99 @@ export function ShinchanBreakModal({
   const activeGif = SHINCHAN_RELAX_GIFS[activeGifIdx];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md">
-      <div className="animate-bounce-pop relative w-full max-w-3xl overflow-hidden rounded-3xl border border-emerald-400/40 bg-gradient-to-br from-emerald-950/95 via-slate-900/95 to-sky-950/95 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-sky-950/35 p-4 backdrop-blur-md">
+      <div className="animate-bounce-pop relative w-full max-w-3xl overflow-hidden rounded-[2rem] border-4 border-white bg-gradient-to-br from-[#fef9e7] via-[#f0fdf4] to-[#e0f2fe] shadow-2xl">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close break modal"
-          className="absolute right-4 top-4 z-10 rounded-full border border-white/20 bg-slate-900/80 p-2 text-slate-200 hover:bg-slate-800 hover:text-white"
+          className="absolute right-4 top-4 z-10 rounded-full border-2 border-white bg-white/85 p-2 text-slate-600 shadow hover:bg-white hover:text-slate-900"
         >
           <X className="h-4 w-4" />
         </button>
 
         <div className="grid grid-cols-1 md:grid-cols-12">
           {/* Left: User's Cute Shinchan & Shiro Grass Nap Wallpaper */}
-          <div className="relative min-h-[280px] overflow-hidden md:col-span-5">
+          <div className="relative min-h-[290px] overflow-hidden md:col-span-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/shinchan-break.jpg"
               alt="Shinchan and Shiro relaxing on sunny grass"
               className="h-full w-full object-cover"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-emerald-950/85 via-transparent to-transparent" />
-            {/* Animated floating Zzz bubbles */}
-            <span className="animate-float-zzz pointer-events-none absolute left-1/3 top-1/3 font-mono text-2xl font-black text-amber-200 drop-shadow">
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-emerald-900/65 via-transparent to-transparent" />
+            <span className="animate-float-zzz pointer-events-none absolute left-1/3 top-1/3 font-display text-3xl font-bold text-amber-200 drop-shadow">
               Z
             </span>
             <span
-              className="animate-float-zzz pointer-events-none absolute left-1/2 top-1/4 font-mono text-lg font-black text-white drop-shadow"
+              className="animate-float-zzz pointer-events-none absolute left-1/2 top-1/4 font-display text-xl font-bold text-white drop-shadow"
               style={{ animationDelay: "0.9s" }}
             >
               z
             </span>
             <span
-              className="animate-float-zzz pointer-events-none absolute left-2/5 top-2/5 font-mono text-sm font-black text-emerald-200 drop-shadow"
+              className="animate-float-zzz pointer-events-none absolute left-2/5 top-2/5 font-display text-base font-bold text-emerald-100 drop-shadow"
               style={{ animationDelay: "1.6s" }}
             >
               z
             </span>
-            <div className="absolute bottom-3 left-3 right-3 rounded-xl border border-white/20 bg-black/45 px-3 py-2 text-xs text-emerald-100 backdrop-blur-sm">
-              Take a sunny nap break with Shinchan &amp; Shiro, Neha!
+            <div className="absolute bottom-3 left-3 right-3 rounded-2xl border border-white/50 bg-white/80 px-3 py-2 text-xs font-bold text-emerald-900 backdrop-blur-sm">
+              Sunny grass nap time with Shinchan &amp; Shiro!
             </div>
           </div>
 
           {/* Right: Breathing Circle, Timer & Shinchan GIF Vibes */}
           <div className="flex flex-col justify-between gap-4 p-6 md:col-span-7">
             <div>
-              <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-[11px] font-bold text-amber-200">
-                <Heart className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
+              <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-pink-200 bg-pink-100 px-3 py-1 text-[11px] font-extrabold text-pink-700">
+                <Heart className="h-3.5 w-3.5 fill-pink-500 text-pink-500" />
                 {solvedCount > 0 && solvedCount % 10 === 0
                   ? `${solvedCount} Questions Crushed!`
                   : "10-Question Chill Break Preview"}
               </div>
-              <h2 className="text-2xl font-bold text-white">
-                Break Time, Neha!
+              <h2 className="font-display text-3xl font-bold text-slate-800">
+                Break Time, Neha! 🌼
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-emerald-100/85">
+              <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-600">
                 Look away from the screen, roll your shoulders back, take a slow deep
                 breath, and smile — you&apos;re doing amazing for GATE 2027.
               </p>
             </div>
 
             {/* Breathing Circle + Timer */}
-            <div className="flex items-center gap-4 rounded-2xl border border-emerald-500/30 bg-slate-950/60 p-4">
-              <div className="animate-breathe flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-emerald-400 bg-emerald-500/20 text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+            <div className="flex items-center gap-4 rounded-2xl border-2 border-emerald-200 bg-white/85 p-4 shadow-sm">
+              <div className="animate-breathe flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-emerald-400 bg-emerald-100 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
                 Breathe
               </div>
               <div className="flex-1">
-                <div className="font-mono text-3xl font-bold text-white">
+                <div className="font-mono text-3xl font-extrabold text-slate-800">
                   {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
                 </div>
-                <div className="text-[11px] text-emerald-300">
+                <div className="text-[11px] font-bold text-emerald-600">
                   Inhale 3s · Hold · Exhale 3s
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setPaused((p) => !p)}
-                className="rounded-xl border border-emerald-400/40 bg-emerald-500/20 p-2.5 text-emerald-200 hover:bg-emerald-500/30"
+                className="rounded-xl border border-emerald-200 bg-emerald-100 p-2.5 text-emerald-700 hover:bg-emerald-200"
               >
                 {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
               </button>
             </div>
 
             {/* Verified Shinchan Chill GIFs */}
-            <div className="rounded-2xl border border-slate-700/70 bg-slate-950/60 p-3">
+            <div className="rounded-2xl border-2 border-amber-200 bg-white/85 p-3 shadow-sm">
               <div className="mb-2 flex flex-wrap gap-1.5">
                 {SHINCHAN_RELAX_GIFS.map((g, i) => (
                   <button
                     key={g.label}
                     type="button"
                     onClick={() => setActiveGifIdx(i)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
                       i === activeGifIdx
-                        ? "bg-amber-400 text-slate-950"
-                        : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                        ? "bg-amber-400 text-amber-950 shadow-sm"
+                        : "bg-amber-50 text-amber-800 hover:bg-amber-100"
                     }`}
                   >
                     {g.label}
@@ -273,7 +274,7 @@ export function ShinchanBreakModal({
                 ))}
               </div>
               <div className="flex items-center gap-3">
-                <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-white">
+                <div className="h-20 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-amber-100 bg-white shadow-sm">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={activeGif.url}
@@ -281,18 +282,16 @@ export function ShinchanBreakModal({
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <p className="text-xs font-medium text-slate-200">
-                  {activeGif.note}
-                </p>
+                <p className="text-xs font-bold text-slate-700">{activeGif.note}</p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
+              className="w-full rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 py-3 text-sm font-extrabold text-white shadow-md shadow-emerald-200 transition hover:brightness-105"
             >
-              Refreshed! Back to Questions
+              Refreshed! Back to Studying ✨
             </button>
           </div>
         </div>
@@ -312,7 +311,6 @@ export function WaterReminderModal({
 }) {
   useEffect(() => {
     if (!open) return;
-    // Gentle soft chime via Web Audio API (no external audio file needed)
     try {
       const AudioCtx =
         window.AudioContext ||
@@ -340,20 +338,19 @@ export function WaterReminderModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
-      <div className="animate-bounce-pop relative w-full max-w-md overflow-hidden rounded-3xl border border-sky-400/50 bg-gradient-to-b from-sky-950/95 to-slate-900/95 p-6 text-center shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-sky-950/35 p-4 backdrop-blur-sm">
+      <div className="animate-bounce-pop relative w-full max-w-md overflow-hidden rounded-[2rem] border-4 border-white bg-gradient-to-b from-sky-100 via-white to-cyan-50 p-6 text-center shadow-2xl">
         <button
           type="button"
           onClick={onClose}
           aria-label="Dismiss water reminder"
-          className="absolute right-3.5 top-3.5 rounded-full bg-white/10 p-1.5 text-sky-100 hover:bg-white/20"
+          className="absolute right-3.5 top-3.5 rounded-full bg-white/80 p-1.5 text-slate-600 shadow hover:bg-white"
         >
           <X className="h-4 w-4" />
         </button>
 
-        {/* Animated falling water droplets */}
-        <div className="relative mx-auto mb-4 flex h-20 w-24 items-center justify-center">
-          <Droplets className="h-14 w-14 text-sky-400 drop-shadow-lg" />
+        <div className="relative mx-auto mb-3 flex h-20 w-24 items-center justify-center">
+          <Droplets className="h-14 w-14 text-sky-400 drop-shadow" />
           <span className="animate-droplet absolute left-2 top-0 text-lg">💧</span>
           <span
             className="animate-droplet absolute right-2 top-0 text-sm"
@@ -363,10 +360,10 @@ export function WaterReminderModal({
           </span>
         </div>
 
-        <h2 className="text-2xl font-bold text-white">
-          Hydration Check, Neha!
+        <h2 className="font-display text-2xl font-bold text-sky-900">
+          Hydration Check, Neha! 💧
         </h2>
-        <p className="mt-2 text-sm text-sky-100/90">
+        <p className="mt-2 text-sm font-semibold text-slate-600">
           It&apos;s been <strong>30 minutes</strong>! Take a few sips of water right now
           and blink gently for 20 seconds to keep your brain super sharp.
         </p>
@@ -375,14 +372,14 @@ export function WaterReminderModal({
           <button
             type="button"
             onClick={onDrankWater}
-            className="w-full rounded-xl bg-sky-500 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-sky-400"
+            className="w-full rounded-2xl bg-gradient-to-r from-sky-400 to-cyan-400 py-3 text-sm font-extrabold text-white shadow-md shadow-sky-200 transition hover:brightness-105"
           >
             I Drank Water! (Reset 30m Timer)
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-xl border border-sky-400/30 bg-transparent py-2 text-xs font-medium text-sky-200 hover:bg-sky-500/10"
+            className="w-full rounded-2xl border-2 border-sky-200 bg-white py-2 text-xs font-bold text-sky-700 hover:bg-sky-50"
           >
             Snooze for a moment
           </button>
