@@ -3,6 +3,7 @@ import { Redis } from "@upstash/redis";
 export interface ProgressRecord {
   completedDays: number[];
   solvedCount: number;
+  solvedQuestionIds: string[];
   updatedAt: string | null;
 }
 
@@ -50,14 +51,34 @@ export function normalizeSolvedCount(input: unknown): number {
   return Math.min(Math.floor(n), 1_000_000);
 }
 
+export function normalizeSolvedQuestionIds(input: unknown): string[] {
+  if (!Array.isArray(input)) return [];
+  const valid = new Set<string>();
+  for (const item of input) {
+    if (typeof item !== "string") continue;
+    const trimmed = item.trim();
+    if (trimmed.length > 0 && trimmed.length <= 80) {
+      valid.add(trimmed);
+    }
+    if (valid.size >= 2000) break;
+  }
+  return Array.from(valid);
+}
+
 export function normalizeProgress(raw: unknown): ProgressRecord {
   if (!raw || typeof raw !== "object") {
-    return { completedDays: [], solvedCount: 0, updatedAt: null };
+    return {
+      completedDays: [],
+      solvedCount: 0,
+      solvedQuestionIds: [],
+      updatedAt: null,
+    };
   }
   const obj = raw as Record<string, unknown>;
   return {
     completedDays: normalizeCompletedDays(obj.completedDays),
     solvedCount: normalizeSolvedCount(obj.solvedCount),
+    solvedQuestionIds: normalizeSolvedQuestionIds(obj.solvedQuestionIds),
     updatedAt: typeof obj.updatedAt === "string" ? obj.updatedAt : null,
   };
 }

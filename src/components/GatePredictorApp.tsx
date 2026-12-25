@@ -10,8 +10,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Cloud,
-  CloudOff,
   Cpu,
   Droplets,
   ExternalLink,
@@ -21,7 +19,6 @@ import {
   Heart,
   Layers,
   Lightbulb,
-  RefreshCw,
   Repeat,
   Search,
   Sparkles,
@@ -59,6 +56,7 @@ import {
   WaterReminderModal,
   createDoraemonReaction,
 } from "./StudyCompanions";
+import NobitaDoraemonTrack from "./NobitaDoraemonTrack";
 
 type ActiveTab = "schedule" | "test" | "questions" | "topics" | "resources" | "architecture";
 
@@ -123,11 +121,13 @@ function heatCellClass(val: number) {
 function QuestionCard({
   q,
   indexNum,
+  alreadySolved = false,
   onSolved,
 }: {
   q: BankQuestion;
   indexNum?: number;
-  onSolved: (isCorrect: boolean, topicName: string) => void;
+  alreadySolved?: boolean;
+  onSolved: (isCorrect: boolean, topicName: string, questionId: string) => void;
 }) {
   const [selectedMcq, setSelectedMcq] = useState<string>("");
   const [selectedMsq, setSelectedMsq] = useState<string[]>([]);
@@ -192,6 +192,11 @@ function QuestionCard({
           {indexNum !== undefined && (
             <span className="rounded-full bg-slate-800 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
               Q{indexNum}
+            </span>
+          )}
+          {alreadySolved && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700">
+              <CheckCircle2 className="h-3 w-3" /> Solved
             </span>
           )}
           <span
@@ -318,7 +323,7 @@ function QuestionCard({
                 } else {
                   ok = isNatAnswerCorrect(natInput, String(q.correctAnswer));
                 }
-                onSolved(ok, q.topicName);
+                onSolved(ok, q.topicName, q.id);
               }}
               className="rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-1.5 text-xs font-extrabold text-white shadow-sm shadow-sky-200 transition hover:brightness-105"
             >
@@ -613,12 +618,14 @@ export default function GatePredictorApp() {
   const [phaseFilter, setPhaseFilter] = useState<string>("ALL");
 
   const [solvedCount, setSolvedCount] = useState<number>(0);
+  const [solvedQuestionIds, setSolvedQuestionIds] = useState<string[]>([]);
   const [syncStatus, setSyncStatus] = useState<
     "checking" | "synced" | "saving" | "local" | "error"
   >("checking");
   const cloudEnabledRef = useRef<boolean>(false);
   const completedDaysRef = useRef<number[]>([]);
   const solvedCountRef = useRef<number>(0);
+  const solvedIdsRef = useRef<string[]>([]);
   const [reaction, setReaction] = useState<DoraemonReaction | null>(null);
   const [showBreakModal, setShowBreakModal] = useState<boolean>(false);
   const [waterSeconds, setWaterSeconds] = useState<number>(30 * 60);
@@ -667,6 +674,7 @@ export default function GatePredictorApp() {
     mode: "merge" | "replace";
     completedDays?: number[];
     solvedCount?: number;
+    solvedQuestionIds?: string[];
   }) => {
     if (!cloudEnabledRef.current) return;
     setSyncStatus("saving");
@@ -710,26 +718,163 @@ export default function GatePredictorApp() {
           // ignore
         }
       }
+      if (Array.isArray(data.solvedQuestionIds)) {
+        solvedIdsRef.current = data.solvedQuestionIds;
+        setSolvedQuestionIds(data.solvedQuestionIds);
+        try {
+          localStorage.setItem(
+            "gate2027_solved_ids",
+            JSON.stringify(data.solvedQuestionIds),
+          );
+        } catch {
+          // ignore
+        }
+      }
       setSyncStatus("synced");
     } catch {
       setSyncStatus("error");
     }
   };
 
-  const handleQuestionSolved = (isCorrect: boolean, topicName: string) => {
-    setReaction(createDoraemonReaction(isCorrect, topicName));
-    const next = solvedCountRef.current + 1;
-    solvedCountRef.current = next;
-    setSolvedCount(next);
+  const computeStreakFromDays = (daysList: number[], refIso: string) => {
+    const dayDateByNum = new Map(SCHEDULE_DAYS.map((d) => [d.day, d.date]));
+    const doneDates = new Set(
+      daysList.map((n) => dayDateByNum.get(n)).filter((d): d is string => Boolean(d))
+    );
+    const shiftIso = (iso: string, deltaDays: number) => {
+      const dt = new Date(`${iso}T00:00:00Z`);
+      dt.setUTCDate(dt.getUTCDate() + deltaDays);
+      return dt.toISOString().slice(0, 10);
+    };
+
+    let currentStreak = 0;
+    let cursor = doneDates.has(refIso) ? refIso : shiftIso(refIso, -1);
+    while (doneDates.has(cursor)) {
+      currentStreak += 1;
+      cursor = shiftIso(cursor, -1);
+    }
+
+    const sortedNums = Array.from(new Set(daysList)).sort((a, b) => a - b);
+    let bestStreak = 0;
+    let run = 0;
+    let prev = -999;
+    for (const num of sortedNums) {
+      if (num === prev + 1) run += 1;
+      else run = 1;
+      if (run > bestStreak) bestStreak = run;
+      prev = num;
+    }
+
+    return { currentStreak, bestStreak };
+  };
+
+  const handleQuestionSolved = (
+    isCorrect: boolean,
+    topicName: string,
+    questionId: string
+  ) => {
+    const nextCount = solvedCountRef.current + 1;
+    solvedCountRef.current = nextCount;
+    setSolvedCount(nextCount);
+
+    const nextIdsSet = new Set(solvedIdsRef.current);
+    nextIdsSet.add(questionId);
+    const nextIds = Array.from(nextIdsSet);
+    solvedIdsRef.current = nextIds;
+    setSolvedQuestionIds(nextIds);
+
     try {
-      localStorage.setItem("gate2027_solved_count", String(next));
+      localStorage.setItem("gate2027_solved_count", String(nextCount));
+      localStorage.setItem("gate2027_solved_ids", JSON.stringify(nextIds));
     } catch {
       // ignore
     }
-    if (next % 10 === 0) {
+
+    // Auto-tick any scheduled day whose entire question batch is now solved!
+    const newlyCompleted: number[] = [];
+    if (selectedSubject !== "all" && combinedQuestions.length > 0) {
+      for (const d of SCHEDULE_DAYS) {
+        if (d.isMockDay || d.subjectId !== selectedSubject) continue;
+        if (completedDaysRef.current.includes(d.day)) continue;
+        const slice = combinedQuestions.slice(d.questionStart - 1, d.questionEnd);
+        if (slice.length === 0) continue;
+        const containsCurrent = slice.some((item) => item.id === questionId);
+        if (!containsCurrent) continue;
+        if (slice.every((item) => nextIdsSet.has(item.id))) {
+          newlyCompleted.push(d.day);
+        }
+      }
+    }
+
+    if (newlyCompleted.length > 0) {
+      const mergedDays = Array.from(
+        new Set([...completedDaysRef.current, ...newlyCompleted])
+      ).sort((a, b) => a - b);
+      completedDaysRef.current = mergedDays;
+      setCompletedDays(mergedDays);
+      try {
+        localStorage.setItem(
+          "gate2027_completed_days",
+          JSON.stringify(mergedDays)
+        );
+      } catch {
+        // ignore
+      }
+      const { currentStreak, bestStreak } = computeStreakFromDays(
+        mergedDays,
+        todayIso
+      );
+      const streakLabel = Math.max(currentStreak, bestStreak);
+      const baseReaction = createDoraemonReaction(true, topicName);
+      setReaction({
+        ...baseReaction,
+        message: `Day ${newlyCompleted.join(", ")} complete! Auto-ticked ✅ · ${streakLabel}d streak 🔥 — Nobita ran closer to Doraemon!`,
+      });
+      void pushProgress({
+        mode: "merge",
+        completedDays: mergedDays,
+        solvedCount: nextCount,
+        solvedQuestionIds: nextIds,
+      });
+    } else {
+      setReaction(createDoraemonReaction(isCorrect, topicName));
+      void pushProgress({
+        mode: "merge",
+        solvedCount: nextCount,
+        solvedQuestionIds: nextIds,
+      });
+    }
+
+    if (nextCount % 10 === 0) {
       setTimeout(() => setShowBreakModal(true), 1800);
     }
-    void pushProgress({ mode: "merge", solvedCount: next });
+  };
+
+  const handleMockTestSubmitted = () => {
+    const todayPlan = SCHEDULE_DAYS.find((d) => d.date === todayIso);
+    const targetDay =
+      todayPlan && todayPlan.isMockDay && !completedDaysRef.current.includes(todayPlan.day)
+        ? todayPlan
+        : null;
+    if (!targetDay) return;
+
+    const mergedDays = Array.from(
+      new Set([...completedDaysRef.current, targetDay.day])
+    ).sort((a, b) => a - b);
+    completedDaysRef.current = mergedDays;
+    setCompletedDays(mergedDays);
+    try {
+      localStorage.setItem("gate2027_completed_days", JSON.stringify(mergedDays));
+    } catch {
+      // ignore
+    }
+    const { currentStreak } = computeStreakFromDays(mergedDays, todayIso);
+    const baseReaction = createDoraemonReaction(true, targetDay.subjectName);
+    setReaction({
+      ...baseReaction,
+      message: `Mock Day ${targetDay.day} complete! Auto-ticked ✅ · ${currentStreak}d fire streak 🔥`,
+    });
+    void pushProgress({ mode: "merge", completedDays: mergedDays });
   };
 
   const resetWaterTimer = () => {
@@ -744,6 +889,7 @@ export default function GatePredictorApp() {
 
     let localDays: number[] = [];
     let localSolved = 0;
+    let localIds: string[] = [];
     try {
       const saved = localStorage.getItem("gate2027_completed_days");
       if (saved) {
@@ -762,6 +908,15 @@ export default function GatePredictorApp() {
         localSolved = Math.floor(savedSolved);
         solvedCountRef.current = localSolved;
         setSolvedCount(localSolved);
+      }
+      const savedIds = localStorage.getItem("gate2027_solved_ids");
+      if (savedIds) {
+        const parsedIds = JSON.parse(savedIds);
+        if (Array.isArray(parsedIds)) {
+          localIds = parsedIds.filter((s): s is string => typeof s === "string" && s.length > 0);
+          solvedIdsRef.current = localIds;
+          setSolvedQuestionIds(localIds);
+        }
       }
     } catch {
       // ignore
@@ -783,16 +938,22 @@ export default function GatePredictorApp() {
           : [];
         const remoteSolved: number =
           typeof data.solvedCount === "number" ? data.solvedCount : 0;
+        const remoteIds: string[] = Array.isArray(data.solvedQuestionIds)
+          ? data.solvedQuestionIds
+          : [];
 
         const mergedDays = Array.from(
           new Set([...remoteDays, ...localDays]),
         ).sort((a, b) => a - b);
         const mergedSolved = Math.max(remoteSolved, localSolved);
+        const mergedIds = Array.from(new Set([...remoteIds, ...localIds]));
 
         completedDaysRef.current = mergedDays;
         solvedCountRef.current = mergedSolved;
+        solvedIdsRef.current = mergedIds;
         setCompletedDays(mergedDays);
         setSolvedCount(mergedSolved);
+        setSolvedQuestionIds(mergedIds);
 
         try {
           localStorage.setItem(
@@ -800,17 +961,21 @@ export default function GatePredictorApp() {
             JSON.stringify(mergedDays),
           );
           localStorage.setItem("gate2027_solved_count", String(mergedSolved));
+          localStorage.setItem("gate2027_solved_ids", JSON.stringify(mergedIds));
         } catch {
           // ignore
         }
 
         const localAhead =
-          mergedDays.length > remoteDays.length || mergedSolved > remoteSolved;
+          mergedDays.length > remoteDays.length ||
+          mergedSolved > remoteSolved ||
+          mergedIds.length > remoteIds.length;
         if (localAhead) {
           void pushProgress({
             mode: "merge",
             completedDays: mergedDays,
             solvedCount: mergedSolved,
+            solvedQuestionIds: mergedIds,
           });
         } else {
           setSyncStatus("synced");
@@ -974,6 +1139,33 @@ export default function GatePredictorApp() {
     return map;
   }, []);
 
+  const solvedIdSet = useMemo(() => new Set(solvedQuestionIds), [solvedQuestionIds]);
+
+  const streakInfo = useMemo(
+    () => computeStreakFromDays(completedDays, todayIso),
+    [completedDays, todayIso]
+  );
+
+  const todayBatchProgress = useMemo(() => {
+    const todayPlan = SCHEDULE_DAYS.find((d) => d.date === todayIso) || SCHEDULE_DAYS[0];
+    if (todayPlan.isMockDay || todayPlan.subjectId !== selectedSubject) {
+      return { solved: 0, total: todayPlan.questionCount };
+    }
+    const slice = combinedQuestions.slice(
+      todayPlan.questionStart - 1,
+      todayPlan.questionEnd
+    );
+    const solved = slice.filter((q) => solvedIdSet.has(q.id)).length;
+    return { solved, total: slice.length || todayPlan.questionCount };
+  }, [todayIso, selectedSubject, combinedQuestions, solvedIdSet]);
+
+  const activeBatchSolved = useMemo(() => {
+    if (!batchRange) return 0;
+    return combinedQuestions
+      .slice(batchRange.start - 1, batchRange.end)
+      .filter((q) => solvedIdSet.has(q.id)).length;
+  }, [batchRange, combinedQuestions, solvedIdSet]);
+
   const completedQuestionCount = useMemo(() => {
     return SCHEDULE_DAYS.filter((d) => completedDays.includes(d.day)).reduce(
       (s, d) => s + d.questionCount,
@@ -1033,6 +1225,23 @@ export default function GatePredictorApp() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <div
+              title={`Current fire streak: ${streakInfo.currentStreak} day(s)${streakInfo.bestStreak > 0 ? ` · Best: ${streakInfo.bestStreak} day(s)` : ""}`}
+              className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1.5 text-xs font-extrabold shadow-sm ${
+                streakInfo.currentStreak > 0
+                  ? "border-orange-300 bg-gradient-to-r from-amber-100 via-orange-100 to-rose-100 text-orange-700"
+                  : "border-orange-100 bg-orange-50/70 text-slate-500"
+              }`}
+            >
+              <Flame
+                className={`h-3.5 w-3.5 ${
+                  streakInfo.currentStreak > 0
+                    ? "animate-fire-flicker fill-orange-500 text-orange-600"
+                    : "text-slate-400"
+                }`}
+              />
+              {streakInfo.currentStreak}d Streak
+            </div>
             <button
               type="button"
               onClick={() => setShowBreakModal(true)}
@@ -1298,47 +1507,18 @@ export default function GatePredictorApp() {
                   </div>
                 </div>
 
-                {/* Rainbow Pastel Progress Bar */}
-                <div className="mt-5 rounded-2xl border-2 border-white bg-white/80 p-3.5 shadow-sm">
-                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-700">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span>
-                        Progress: <strong className="text-sky-600">{completedDays.length} / 43 Days</strong> completed
-                      </span>
-                      {syncStatus === "synced" && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                          <Cloud className="h-3 w-3" /> Cloud synced
-                        </span>
-                      )}
-                      {syncStatus === "saving" && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-700">
-                          <RefreshCw className="h-3 w-3 animate-spin" /> Syncing…
-                        </span>
-                      )}
-                      {syncStatus === "local" && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-500">
-                          <CloudOff className="h-3 w-3" /> Local only
-                        </span>
-                      )}
-                      {syncStatus === "error" && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
-                          <CloudOff className="h-3 w-3" /> Sync offline
-                        </span>
-                      )}
-                    </span>
-                    <span>
-                      <strong className="text-emerald-600">{completedQuestionCount} / {TOTAL_SCHEDULE_QUESTIONS}</strong> questions mastered
-                    </span>
-                  </div>
-                  <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-pink-400 via-amber-300 to-emerald-400 transition-all"
-                      style={{
-                        width: `${Math.max(2, (completedDays.length / 43) * 100)}%`,
-                      }}
-                    />
-                  </div>
-                </div>
+                {/* Animated Nobita -> Doraemon Progress Track + Fire Streak */}
+                <NobitaDoraemonTrack
+                  completedDaysCount={completedDays.length}
+                  totalDays={43}
+                  completedQuestionCount={completedQuestionCount}
+                  totalQuestions={TOTAL_SCHEDULE_QUESTIONS}
+                  streakCount={streakInfo.currentStreak}
+                  bestStreak={streakInfo.bestStreak}
+                  todaySolved={todayBatchProgress.solved}
+                  todayTotal={todayBatchProgress.total}
+                  syncStatus={syncStatus}
+                />
               </div>
 
               {/* Daily 3-Hour Routine Guide */}
@@ -1474,7 +1654,9 @@ export default function GatePredictorApp() {
           )}
 
           {/* TAB: LIVE EXAMPLE TEST */}
-          {activeTab === "test" && <LiveMockTest />}
+          {activeTab === "test" && (
+            <LiveMockTest onTestSubmitted={handleMockTestSubmitted} />
+          )}
 
           {/* TAB: QUESTIONS BANK */}
           {activeTab === "questions" && (
@@ -1499,13 +1681,32 @@ export default function GatePredictorApp() {
 
               {batchRange && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-bold text-sky-800">
-                  <span>
-                    Showing{" "}
-                    <strong>
-                      {batchRange.day ? `Day ${batchRange.day} Batch: ` : ""}
-                      Q{batchRange.start}–Q{batchRange.end}
-                    </strong>{" "}
-                    ({filteredQuestions.length} questions)
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span>
+                      Showing{" "}
+                      <strong>
+                        {batchRange.day ? `Day ${batchRange.day} Batch: ` : ""}
+                        Q{batchRange.start}–Q{batchRange.end}
+                      </strong>{" "}
+                      ({filteredQuestions.length} questions)
+                    </span>
+                    {batchRange.day && (
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                          completedDays.includes(batchRange.day)
+                            ? "bg-emerald-200 text-emerald-800"
+                            : "bg-white text-sky-700 border border-sky-200"
+                        }`}
+                      >
+                        {completedDays.includes(batchRange.day) ? (
+                          <>
+                            <CheckCircle2 className="h-3 w-3" /> Day {batchRange.day} Auto-Ticked!
+                          </>
+                        ) : (
+                          `${activeBatchSolved}/${batchRange.end - batchRange.start + 1} solved`
+                        )}
+                      </span>
+                    )}
                   </span>
                   <button
                     type="button"
@@ -1627,6 +1828,7 @@ export default function GatePredictorApp() {
                       key={q.id}
                       q={q}
                       indexNum={indexNum}
+                      alreadySolved={solvedIdSet.has(q.id)}
                       onSolved={handleQuestionSolved}
                     />
                   ))}

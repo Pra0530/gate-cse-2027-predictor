@@ -126,8 +126,13 @@ function evaluateAnswer(
     : "wrong";
 }
 
-export default function LiveMockTest() {
+export default function LiveMockTest({
+  onTestSubmitted,
+}: {
+  onTestSubmitted?: () => void;
+} = {}) {
   const [phase, setPhase] = useState<"intro" | "running" | "submitted">("intro");
+  const notifiedRef = React.useRef<boolean>(false);
   const [testTitle, setTestTitle] = useState<string>(
     "GATE CSE 2027 Cozy Mock Test (15 Questions)"
   );
@@ -146,6 +151,17 @@ export default function LiveMockTest() {
   const [timeLeft, setTimeLeft] = useState<number>(DEFAULT_DURATION_SEC);
 
   useEffect(() => {
+    if (phase === "running") {
+      notifiedRef.current = false;
+      return;
+    }
+    if (phase === "submitted" && !notifiedRef.current) {
+      notifiedRef.current = true;
+      onTestSubmitted?.();
+    }
+  }, [phase, onTestSubmitted]);
+
+  useEffect(() => {
     if (phase !== "running") return;
     const id = setInterval(() => {
       setTimeLeft((t) => {
@@ -158,6 +174,17 @@ export default function LiveMockTest() {
     }, 1000);
     return () => clearInterval(id);
   }, [phase]);
+
+  useEffect(() => {
+    if (phase === "running") {
+      notifiedRef.current = false;
+      return;
+    }
+    if (phase === "submitted" && !notifiedRef.current) {
+      notifiedRef.current = true;
+      onTestSubmitted?.();
+    }
+  }, [phase, onTestSubmitted]);
 
   useEffect(() => {
     if (phase !== "running") return;

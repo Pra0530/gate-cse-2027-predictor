@@ -5,6 +5,7 @@ import {
   normalizeCompletedDays,
   normalizeProgress,
   normalizeSolvedCount,
+  normalizeSolvedQuestionIds,
   type ProgressRecord,
 } from "../../../lib/redis";
 
@@ -16,7 +17,13 @@ export async function GET() {
   const redis = getRedis();
   if (!redis) {
     return NextResponse.json(
-      { configured: false, completedDays: [], solvedCount: 0, updatedAt: null },
+      {
+        configured: false,
+        completedDays: [],
+        solvedCount: 0,
+        solvedQuestionIds: [],
+        updatedAt: null,
+      },
       { status: 200, headers: NO_STORE_HEADERS },
     );
   }
@@ -41,7 +48,13 @@ export async function PUT(request: NextRequest) {
   const redis = getRedis();
   if (!redis) {
     return NextResponse.json(
-      { configured: false, completedDays: [], solvedCount: 0, updatedAt: null },
+      {
+        configured: false,
+        completedDays: [],
+        solvedCount: 0,
+        solvedQuestionIds: [],
+        updatedAt: null,
+      },
       { status: 200, headers: NO_STORE_HEADERS },
     );
   }
@@ -59,8 +72,10 @@ export async function PUT(request: NextRequest) {
   const mode = body.mode === "merge" ? "merge" : "replace";
   const hasDays = Array.isArray(body.completedDays);
   const hasSolved = body.solvedCount !== undefined;
+  const hasSolvedIds = Array.isArray(body.solvedQuestionIds);
   const incomingDays = normalizeCompletedDays(body.completedDays);
   const incomingSolved = normalizeSolvedCount(body.solvedCount);
+  const incomingSolvedIds = normalizeSolvedQuestionIds(body.solvedQuestionIds);
 
   try {
     const key = getProgressKey();
@@ -77,9 +92,17 @@ export async function PUT(request: NextRequest) {
       ? Math.max(existing.solvedCount, incomingSolved)
       : existing.solvedCount;
 
+    const nextSolvedQuestionIds = hasSolvedIds
+      ? normalizeSolvedQuestionIds([
+          ...existing.solvedQuestionIds,
+          ...incomingSolvedIds,
+        ])
+      : existing.solvedQuestionIds;
+
     const nextRecord: ProgressRecord = {
       completedDays: nextCompletedDays,
       solvedCount: nextSolvedCount,
+      solvedQuestionIds: nextSolvedQuestionIds,
       updatedAt: new Date().toISOString(),
     };
 
