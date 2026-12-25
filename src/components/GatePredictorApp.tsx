@@ -368,21 +368,23 @@ function QuestionCard({
             {showHint ? "Hide Concept Hint" : "Concept Hint"}
           </button>
 
-          <button
-            type="button"
-            onClick={() => setShowExplanation((s) => !s)}
-            className="inline-flex items-center gap-1 rounded-2xl border-2 border-sky-100 bg-sky-50/70 px-3 py-1.5 text-xs font-bold text-sky-700 transition hover:bg-sky-100"
-          >
-            {showExplanation ? (
-              <>
-                Hide Solution <ChevronUp className="h-3.5 w-3.5" />
-              </>
-            ) : (
-              <>
-                View Solution <ChevronDown className="h-3.5 w-3.5" />
-              </>
-            )}
-          </button>
+          {checked && (
+            <button
+              type="button"
+              onClick={() => setShowExplanation((s) => !s)}
+              className="inline-flex items-center gap-1 rounded-2xl border-2 border-sky-100 bg-sky-50/70 px-3 py-1.5 text-xs font-bold text-sky-700 transition hover:bg-sky-100"
+            >
+              {showExplanation ? (
+                <>
+                  Hide Solution <ChevronUp className="h-3.5 w-3.5" />
+                </>
+              ) : (
+                <>
+                  View Solution <ChevronDown className="h-3.5 w-3.5" />
+                </>
+              )}
+            </button>
+          )}
         </div>
 
         {checked && (
@@ -457,7 +459,7 @@ function QuestionCard({
         </div>
       )}
 
-      {showExplanation && (
+      {checked && showExplanation && (
         <div className="mt-4 rounded-2xl border-2 border-sky-100 bg-sky-50/70 p-4 text-xs font-medium leading-relaxed text-slate-700">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-sky-200/70 pb-2 text-[11px]">
             <span>
