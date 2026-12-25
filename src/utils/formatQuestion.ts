@@ -62,6 +62,8 @@ function prettifyLatex(tex: string): string {
     .replace(/\\cdot/g, "·")
     .replace(/\\leq|\\le/g, "≤")
     .replace(/\\geq|\\ge/g, "≥")
+    .replace(/\\lt/g, "<")
+    .replace(/\\gt/g, ">")
     .replace(/\\neq|\\ne/g, "≠")
     .replace(/\\infty/g, "∞")
     .replace(/\\rightarrow|\\to/g, "→")

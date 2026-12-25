@@ -18,11 +18,6 @@ export const DORAEMON_WRONG_GIFS = [
 
 export const SHINCHAN_RELAX_GIFS = [
   {
-    label: "Nap Time",
-    url: "https://media.tenor.com/6bNk7dCMSboAAAAC/good-night.gif",
-    note: "Rest your eyes for a minute, Neha!",
-  },
-  {
     label: "Juice Break",
     url: "https://media.tenor.com/mSGRFtkxTjAAAAAC/shin-chan-cayon-shin-chan.gif",
     note: "Sip something yummy & shake out your shoulders.",
@@ -36,6 +31,11 @@ export const SHINCHAN_RELAX_GIFS = [
     label: "Happy Vibe",
     url: "https://media.tenor.com/ZgIRCUMksogAAAAC/sing-crayon-shin-chan.gif",
     note: "Big smile! You're getting stronger every day.",
+  },
+  {
+    label: "Nap Time",
+    url: "https://media.tenor.com/6bNk7dCMSboAAAAC/good-night.gif",
+    note: "Rest your eyes for a minute, Neha!",
   },
 ];
 
@@ -94,7 +94,7 @@ export function DoraemonReactionToast({
   return (
     <div
       key={reaction.id}
-      className="animate-bounce-pop fixed bottom-5 right-5 z-50 w-[330px] max-w-[92vw] overflow-hidden rounded-2xl border shadow-2xl backdrop-blur-md"
+      className="animate-bounce-pop fixed bottom-5 left-5 z-50 w-[330px] max-w-[92vw] overflow-hidden rounded-2xl border shadow-2xl backdrop-blur-md"
       style={{
         borderColor: reaction.isCorrect
           ? "rgba(52, 211, 153, 0.55)"
